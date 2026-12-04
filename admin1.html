@@ -1175,6 +1175,50 @@ button:disabled{
         onclick="showTab('configTab', event); loadConfigMap();">
   CONFIG
 </button>
+<button class="tab-btn"
+        onclick="showTab('deviceTab', event); renderDeviceList();">
+  THIẾT BỊ
+</button>
+
+</div>
+<div id="deviceTab" class="tab-content">
+  <h3>🛠️ DANH SÁCH THIẾT BỊ / PHƯƠNG TIỆN (PVMĐ)</h3>
+
+  <div style="margin-bottom: 10px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+    <input type="text" id="eqSearchInput" placeholder="Tìm tên, biển ĐK, mã TS, hãng, nhóm..."
+           oninput="renderEquipmentList()" style="padding: 6px 10px; width: 280px;">
+    <select id="eqGroupFilter" onchange="renderEquipmentList()" style="padding: 6px 10px;">
+      <option value="">-- Tất cả nhóm --</option>
+    </select>
+    <button type="button" onclick="addEquipmentItem()" style="padding: 6px 12px; cursor: pointer;">
+      + Thêm thiết bị
+    </button>
+    <button type="button" onclick="copyUpdatedEquipmentCode()" style="padding: 6px 12px; cursor: pointer;">
+      📋 Copy mã cập nhật
+    </button>
+    <button type="button" onclick="resetEquipmentList()" style="padding: 6px 12px; cursor: pointer;">
+      ↩ Khôi phục gốc
+    </button>
+    <span id="eqCountLabel" style="font-weight: bold;"></span>
+  </div>
+
+  <table id="equipmentTable">
+    <thead>
+      <tr>
+        <th>STT</th>
+        <th>NHÓM TTB</th>
+        <th>TÊN PHƯƠNG TIỆN / NHÃN HIỆU</th>
+        <th>BIỂN ĐĂNG KÝ</th>
+        <th>MÃ TÀI SẢN</th>
+        <th>HÃNG / NƯỚC SX</th>
+        <th>NĂM SX</th>
+        <th>NĂM SỬ DỤNG</th>
+        <th>GHI CHÚ</th>
+        <th>THAO TÁC</th>
+      </tr>
+    </thead>
+    <tbody id="equipmentTableBody"></tbody>
+  </table>
 </div>
 <div id="configTab" class="tab-content">
 
@@ -1229,6 +1273,372 @@ function upload() {
   });
 }
 </script>
+<script>
+// 👉 SỬA / THÊM / XÓA THIẾT BỊ TRỰC TIẾP TẠI ĐÂY
+var EQUIPMENT_LIST = [
+  { stt: "1", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.01", assetCode: "1301X070036", origin: "Toyota/ Nhật", yearMfg: "2007", yearUse: "21/11/2012", note: "" },
+  { stt: "2", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.02", assetCode: "1301X070097", origin: "Toyota/ Nhật", yearMfg: "2007", yearUse: "21/11/2012", note: "" },
+  { stt: "3", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.03", assetCode: "1301X070007", origin: "Toyota/ Nhật", yearMfg: "2007", yearUse: "21/11/2012", note: "" },
+  { stt: "4", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.07", assetCode: "1301X070034", origin: "Toyota/ Nhật", yearMfg: "2007", yearUse: "17/04/2014", note: "" },
+  { stt: "5", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.08", assetCode: "1301X070006", origin: "Toyota/ Nhật", yearMfg: "2007", yearUse: "17/04/2014", note: "" },
+  { stt: "6", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.09", assetCode: "1301X070035", origin: "Toyota/ Nhật", yearMfg: "2014", yearUse: "07/05/2014", note: "" },
+  { stt: "7", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.10", assetCode: "1302X010089", origin: "Toyota/ Nhật", yearMfg: "2014", yearUse: "18/01/2018", note: "" },
+  { stt: "8", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.11", assetCode: "1301X070098", origin: "Toyota/ Nhật", yearMfg: "2017", yearUse: "18/01/2018", note: "" },
+  { stt: "9", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.12", assetCode: "1302X010086", origin: "Toyota/ Nhật", yearMfg: "2017", yearUse: "18/01/2018", note: "" },
+  { stt: "10", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.13", assetCode: "1301X070067", origin: "Toyota/ Nhật", yearMfg: "2013", yearUse: "02/2021", note: "" },
+  { stt: "11", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.14", assetCode: "1301X070088", origin: "Toyota/ Nhật", yearMfg: "2014", yearUse: "02/2021", note: "" },
+  { stt: "12", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.15", assetCode: "1302X010133", origin: "Toyota/ Nhật", yearMfg: "2022", yearUse: "05/2023", note: "" },
+  { stt: "13", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.16", assetCode: "1302X010134", origin: "Toyota/ Nhật", yearMfg: "2022", yearUse: "05/2023", note: "" },
+  { stt: "14", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.17", assetCode: "1302X010135", origin: "Toyota/ Nhật", yearMfg: "2022", yearUse: "05/2023", note: "" },
+  { stt: "15", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.18", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "16", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo HH-HL Toyota 02-2TD25", reg: "PQC-112.19", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "17", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo Toyota 02-2TD25", reg: "PQC-112.20", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "18", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo Toyota 02-2TD25", reg: "PQC-112.21", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "19", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo Toyota 02-2TD25", reg: "SGP-001", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "20", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo Toyota 02-2TD25", reg: "SGP-002", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "21", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo Toyota 02-2TD25", reg: "SGP-003", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "22", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo Toyota 02-2TD25", reg: "SGP-004", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "23", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo Toyota 02-2TD25", reg: "SGP-005", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "24", group: "Xe đầu kéo - Baggage Tractor", name: "Xe đầu kéo Toyota 02-2TD25", reg: "SGP-006", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành Mallaghan", reg: "PQC-101.01", assetCode: "1301X140050", origin: "Mallaghan/ Ireland", yearMfg: "2012", yearUse: "30/11/2012", note: "" },
+  { stt: "2", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành Mallaghan", reg: "PQC-101.02", assetCode: "1301X140051", origin: "Mallaghan/ Ireland", yearMfg: "2012", yearUse: "30/11/2012", note: "" },
+  { stt: "3", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành Mallaghan", reg: "PQC-101.03", assetCode: "1301X140052", origin: "Mallaghan/ Ireland", yearMfg: "2012", yearUse: "30/11/2012", note: "" },
+  { stt: "4", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành Mallaghan", reg: "PQC-101.04", assetCode: "1301X140053", origin: "Mallaghan/ Ireland", yearMfg: "2012", yearUse: "30/11/2012", note: "" },
+  { stt: "5", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành TLD ABS580", reg: "PQC-101.05", assetCode: "1301X140041", origin: "TLD/ Pháp", yearMfg: "2008", yearUse: "02/2021", note: "" },
+  { stt: "6", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành TLD ABS580", reg: "PQC-101.06", assetCode: "1301X140044", origin: "TLD/ Pháp", yearMfg: "2014", yearUse: "02/2021", note: "" },
+  { stt: "7", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành TLD ABS580", reg: "PQC-101.07", assetCode: "1301X080064", origin: "TLD/ Pháp", yearMfg: "2015", yearUse: "13/02/2015", note: "" },
+  { stt: "8", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành TLD ABS580", reg: "PQC-101.08", assetCode: "1301X080065", origin: "TLD/ Pháp", yearMfg: "2015", yearUse: "13/02/2015", note: "" },
+  { stt: "9", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành TLD ABS580", reg: "PQC-101.09", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "10", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành TLD ABS580", reg: "PQC-101.10", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "11", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành TLD", reg: "SGP-01.001", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "12", group: "Xe thang hành khách - Passenger Staire", name: "Xe thang tự hành TLD", reg: "SGP-01.002", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành Tug 660", reg: "PQC-110.01", assetCode: "1301X080030", origin: "Tug/ Mỹ", yearMfg: "2012", yearUse: "22/05/2013", note: "" },
+  { stt: "2", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành Tug 660", reg: "PQC-110.02", assetCode: "1301X080009", origin: "Tug/ Mỹ", yearMfg: "2007", yearUse: "08/05/2013", note: "" },
+  { stt: "3", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành Tug 660", reg: "PQC-110.03", assetCode: "1301X080026", origin: "Tug/ Mỹ", yearMfg: "2012", yearUse: "30/11/2012", note: "" },
+  { stt: "4", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TimSan - SBC 7500", reg: "PQC-110.04", assetCode: "1302X020028", origin: "Timsan/ TNK", yearMfg: "2014", yearUse: "13/02/2015", note: "" },
+  { stt: "5", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TimSan - SBC 7500", reg: "PQC-110.05", assetCode: "1302X020029", origin: "Timsan/ TNK", yearMfg: "2015", yearUse: "13/02/2015", note: "" },
+  { stt: "6", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TLD", reg: "PQC-110.06", assetCode: "1302X020045", origin: "TLD/ Pháp", yearMfg: "2017", yearUse: "18/01/2018", note: "" },
+  { stt: "7", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TLD", reg: "PQC-110.07", assetCode: "1302X020055", origin: "TLD/ Pháp", yearMfg: "2019", yearUse: "10/2019", note: "" },
+  { stt: "8", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TLD", reg: "PQC-110.08", assetCode: "1302X020056", origin: "TLD/ Pháp", yearMfg: "2019", yearUse: "10/2019", note: "" },
+  { stt: "9", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành Tug 660", reg: "PQC-110.09", assetCode: "1301X140042", origin: "Tug/ Mỹ", yearMfg: "2014", yearUse: "02/2021", note: "" },
+  { stt: "10", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành Tug 660", reg: "PQC-110.10", assetCode: "1301X140043", origin: "Tug/ Mỹ", yearMfg: "2014", yearUse: "02/2021", note: "" },
+  { stt: "11", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TLD", reg: "PQC-110.11", assetCode: "", origin: "TLD/ Pháp", yearMfg: "2023", yearUse: "2024", note: "" },
+  { stt: "12", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TLD", reg: "PQC-110.12", assetCode: "", origin: "TLD/ Pháp", yearMfg: "2023", yearUse: "2024", note: "" },
+  { stt: "13", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TLD", reg: "PQC-110.13", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "14", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TLD", reg: "PQC-110.14", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "15", group: "Xe băng chuyền hành lý - Belt Loader", name: "Xe băng chuyền tự hành TLD", reg: "PQC-110.15", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Xe nâng hàng - Container Loader", name: "Xe nâng hàng 7 tấn", reg: "PQC-109.01", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "2", group: "Xe nâng hàng - Container Loader", name: "Xe nâng hàng 7 tấn", reg: "PQC-109.02", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "3", group: "Xe nâng hàng - Container Loader", name: "Xe nâng hàng 3,5 tấn", reg: "PQC-109.03", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "4", group: "Xe nâng hàng - Container Loader", name: "Xe nâng hàng 14 tấn", reg: "PQC-109.04", assetCode: "1301X120002", origin: "Airmarrel/ Pháp", yearMfg: "2004", yearUse: "29/01/2015", note: "" },
+  { stt: "5", group: "Xe nâng hàng - Container Loader", name: "Xe nâng hàng 3,5 tấn", reg: "PQC-109.05", assetCode: "1301X120060", origin: "Airmarrel/ Pháp", yearMfg: "2015", yearUse: "2015", note: "" },
+  { stt: "6", group: "Xe nâng hàng - Container Loader", name: "Xe nâng hàng 3,5 tấn", reg: "PQC-109.06", assetCode: "1301X120062", origin: "Airmarrel/ Pháp", yearMfg: "2015", yearUse: "07/2017", note: "" },
+  { stt: "7", group: "Xe nâng hàng - Container Loader", name: "Xe nâng hảng 7 tấn Trepel", reg: "PQC-109.07", assetCode: "1301X120013", origin: "Trepel/ Đức", yearMfg: "2006", yearUse: "2022", note: "" },
+  { stt: "8", group: "Xe nâng hàng - Container Loader", name: "Xe nâng hảng 14 tấn", reg: "PQC-109.08", assetCode: "1301X120005", origin: "Trepel/ Đức", yearMfg: "2006", yearUse: "2017", note: "" },
+  { stt: "9", group: "Xe nâng hàng - Container Loader", name: "Xe nâng hảng 7 tấn Trepel", reg: "PQC-109.09", assetCode: "1301X120014", origin: "Trepel/ Đức", yearMfg: "2008", yearUse: "2022", note: "" },
+  { stt: "1", group: "Thiết bị cấp điện - Ground Power Unit (GPU)", name: "Xe cấp điện tự hành 140 KVA", reg: "PQC-114.01", assetCode: "1301X010003", origin: "TLD", yearMfg: "2007", yearUse: "21/01/2020", note: "" },
+  { stt: "2", group: "Thiết bị cấp điện - Ground Power Unit (GPU)", name: "Thiết bị cấp điện không tự hành - 140 KVA", reg: "PQC-114.03", assetCode: "1301X020026", origin: "TLD/ Pháp", yearMfg: "2011", yearUse: "2014", note: "" },
+  { stt: "3", group: "Thiết bị cấp điện - Ground Power Unit (GPU)", name: "Xe cấp điện tự hành 140 KVA", reg: "PQC-114.04", assetCode: "1301X020007", origin: "TLD/ Pháp", yearMfg: "2014", yearUse: "27/01/2015", note: "" },
+  { stt: "4", group: "Thiết bị cấp điện - Ground Power Unit (GPU)", name: "Xe cấp điện tự hành 140 KVA", reg: "PQC-114.05", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Xe chở khách - Aiport bus", name: "Xe  khách Yutong", reg: "PQC-107.01", assetCode: "1305X020077", origin: "Yutong/Trung Quốc", yearMfg: "2023", yearUse: "14/07/2023", note: "" },
+  { stt: "2", group: "Xe chở khách - Aiport bus", name: "Xe  khách Yutong", reg: "PQC-107.02", assetCode: "1305X020078", origin: "Yutong/Trung Quốc", yearMfg: "2023", yearUse: "14/07/2023", note: "" },
+  { stt: "3", group: "Xe chở khách - Aiport bus", name: "Xe  khách Yutong", reg: "PQC-107.06", assetCode: "1305X020079", origin: "Yutong/Trung Quốc", yearMfg: "2023", yearUse: "14/07/2023", note: "" },
+  { stt: "4", group: "Xe chở khách - Aiport bus", name: "Xe  khách Cobus 3000", reg: "PQC-107.03", assetCode: "1305X020036", origin: "Cobus/ Đức", yearMfg: "2017", yearUse: "19/09/2017", note: "" },
+  { stt: "5", group: "Xe chở khách - Aiport bus", name: "Xe  khách Cobus 3000", reg: "PQC-107.04", assetCode: "1305X020037", origin: "Cobus/ Đức", yearMfg: "2017", yearUse: "19/09/2017", note: "" },
+  { stt: "6", group: "Xe chở khách - Aiport bus", name: "Xe  khách Cobus 3000", reg: "PQC-107.05", assetCode: "1305X020038", origin: "Cobus/ Đức", yearMfg: "2017", yearUse: "19/09/2017", note: "" },
+  { stt: "7", group: "Xe chở khách - Aiport bus", name: "Xe  khách Cobus 3000", reg: "PQC-107.07", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "8", group: "Xe chở khách - Aiport bus", name: "Xe  khách Cobus 3000", reg: "SGP-07.001", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "9", group: "Xe chở khách - Aiport bus", name: "Xe  khách Cobus 3000", reg: "SGP-07.002", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "10", group: "Xe chở khách - Aiport bus", name: "Xe  khách Cobus 3000", reg: "SGP-07.003", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "11", group: "Xe chở khách - Aiport bus", name: "Xe  khách Cobus 3000", reg: "SGP-07.004", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Thiết bị khởi động khí - Air Starter Unit (ASU)", name: "Xe khởi động khí tự hành - 400PPM Guinault", reg: "PQC - 115.01", assetCode: "1301X030009", origin: "Guinaut/ Pháp", yearMfg: "2012", yearUse: "25/06/2013", note: "" },
+  { stt: "2", group: "Thiết bị khởi động khí - Air Starter Unit (ASU)", name: "Xe khởi động khí tự hành - 400PPM Guinault", reg: "PQC - 115.02", assetCode: "1301X030008", origin: "Guinaut/ Pháp", yearMfg: "2012", yearUse: "2022", note: "" },
+  { stt: "3", group: "Thiết bị khởi động khí - Air Starter Unit (ASU)", name: "Thiết bị khởi động khí tự hành - ASU -600-300-DDP", reg: "PQC - 115.03", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Xe hút vệ sinh máy bay - Toiltes Vehicle", name: "Xe vệ sinh tàu bay TLD - LSP-900-V", reg: "PQC-106.01", assetCode: "1301X060012", origin: "Canada", yearMfg: "2012", yearUse: "08/05/2013", note: "" },
+  { stt: "2", group: "Xe hút vệ sinh máy bay - Toiltes Vehicle", name: "Xe vệ sinh tàu bay TLD - LSP-900-V", reg: "PQC-106.02", assetCode: "1301X140008", origin: "Canada", yearMfg: "2014", yearUse: "2021", note: "" },
+  { stt: "3", group: "Xe hút vệ sinh máy bay - Toiltes Vehicle", name: "Xe vệ sinh tàu bay TLD - LSP-900-V", reg: "SGP-06.001", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Xe cấp nước sạch - Water Service Vehicle", name: "Xe cấp nước sạch tàu bay tự hành - WSP-900", reg: "PQC-105.01", assetCode: "1301X030010", origin: "TLD/ Canada", yearMfg: "2016", yearUse: "05/07/2017", note: "" },
+  { stt: "2", group: "Xe cấp nước sạch - Water Service Vehicle", name: "Xe cấp nước sạch tàu bay tự hành - WSP-900", reg: "PQC-105.02", assetCode: "1301X050006", origin: "TLD/ Canada", yearMfg: "2013", yearUse: "10/06/2014", note: "" },
+  { stt: "3", group: "Xe cấp nước sạch - Water Service Vehicle", name: "Xe cấp nước sạch tàu bay tự hành - WSP-901", reg: "SGP-05.001", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Xe cấp khí lạnh - Air Conditioning Unit (ACU)", name: "Thiết bị cấp khí lạnh TLD", reg: "PQC-108.01", assetCode: "1301X040005", origin: "TLD/ Trung Quốc", yearMfg: "2012", yearUse: "02/05/2013", note: "" },
+  { stt: "2", group: "Xe cấp khí lạnh - Air Conditioning Unit (ACU)", name: "Thiết bị cấp khí lạnh TLD", reg: "PQC-108.02", assetCode: "1301X020035", origin: "TLD/ Trung Quốc", yearMfg: "2014", yearUse: "2021", note: "" },
+  { stt: "1", group: "Xe phục vụ hành khách đặc biệt - Disabled Passenger Lift Truck", name: "Xe phục vụ hành khách đặc biệt - ML6100D", reg: "PQC-103.01", assetCode: "1301X130004", origin: "Mallaghan/ Ireland", yearMfg: "2012", yearUse: "30/11/2012", note: "" },
+  { stt: "1", group: "Xe kéo/đẩy tàu bay - Pushback Tractor", name: "Xe kéo/đẩy tàu bay TLD 450 - (TMX 41 tấn)", reg: "PQC-118.01", assetCode: "1301X100018", origin: "Pháp", yearMfg: "2012", yearUse: "30/11/2012", note: "" },
+  { stt: "2", group: "Xe kéo/đẩy tàu bay - Pushback Tractor", name: "Xe kéo/đẩy tàu bay TLD 150 - (TMX 15 tấn)", reg: "PQC-118.02", assetCode: "1301X100024", origin: "Pháp", yearMfg: "2014", yearUse: "27/01/2015", note: "" },
+  { stt: "3", group: "Xe kéo/đẩy tàu bay - Pushback Tractor", name: "Xe kéo/đẩy tàu bay TLD 150 - (TMX 15 tấn)", reg: "PQC-118.03", assetCode: "1301X050007", origin: "Pháp", yearMfg: "2014", yearUse: "10/2019", note: "" },
+  { stt: "4", group: "Xe kéo/đẩy tàu bay - Pushback Tractor", name: "Xe kéo/đẩy tàu bay TLD 450 - (TMX 41 tấn)", reg: "PQC-118.04", assetCode: "1301X050010", origin: "Pháp", yearMfg: "", yearUse: "2013", note: "" },
+  { stt: "5", group: "Xe kéo/đẩy tàu bay - Pushback Tractor", name: "Xe kéo/đẩy tàu bay TLD 150 - (TMX 15 tấn)", reg: "PQC-118.05", assetCode: "", origin: "Pháp", yearMfg: "2009", yearUse: "chuyển về 8/2024", note: "" },
+  { stt: "1", group: "Xe xúc nâng", name: "Xe xúc nâng 4 tấn", reg: "PQC-113.01", assetCode: "1301X120036", origin: "Komatsu/ Nhật", yearMfg: "2012", yearUse: "30/11/2012", note: "" },
+  { stt: "2", group: "Xe xúc nâng", name: "Xe xúc nâng 2 tấn (Điện)", reg: "PQC-113.02", assetCode: "1302X030010", origin: "Komatsu/ Nhật", yearMfg: "2017", yearUse: "01/2017", note: "" },
+  { stt: "1", group: "Cần kéo/đẩy tàu bay - Towbars", name: "Tổng số lượng - Total quantities", reg: "16 cần", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Đầu cần kéo/đẩy tàu bay - Towbars", name: "Tổng số lượng - Total quantities", reg: "4 Cái", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Dolly và Dolly tĩnh", name: "Tổng số lượng - Total quantities", reg: "105 Cái", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "Trolley", name: "Tổng số lượng - Total quantitiess", reg: "83 Cái", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "1", group: "XE  Ô TÔ - Ô TÔ TẢI CÁC LOẠI", name: "Xe tải thùng ISUZU", reg: "68C-093.24", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "2", group: "XE  Ô TÔ - Ô TÔ TẢI CÁC LOẠI", name: "Xe tải thùng ISUZU", reg: "68C-107.68", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "3", group: "XE  Ô TÔ - Ô TÔ TẢI CÁC LOẠI", name: "Xe tải thùng ISUZU", reg: "68A-420.89", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "4", group: "XE  Ô TÔ - Ô TÔ TẢI CÁC LOẠI", name: "Xe bán tải Pickup", reg: "51C-181.04", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "5", group: "XE  Ô TÔ - Ô TÔ TẢI CÁC LOẠI", name: "Xe 16 chỗ TOYOTA", reg: "68B-008.25", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "6", group: "XE  Ô TÔ - Ô TÔ TẢI CÁC LOẠI", name: "Xe 29 chỗ HUYNDAI", reg: "51C-074.48", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "7", group: "XE  Ô TÔ - Ô TÔ TẢI CÁC LOẠI", name: "Xe 29 chỗ HUYNDAI", reg: "68C-014.92", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "8", group: "XE  Ô TÔ - Ô TÔ TẢI CÁC LOẠI", name: "Xe 29 chỗ HUYNDAI", reg: "68A-716.32", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" },
+  { stt: "9", group: "XE  Ô TÔ - Ô TÔ TẢI CÁC LOẠI", name: "Xe 29 chỗ HUYNDAI", reg: "68A-741.53", assetCode: "", origin: "", yearMfg: "", yearUse: "", note: "" }
+];
+
+var EQ_STORAGE_KEY = "EQUIPMENT_LIST_CACHE_V1";
+var EQ_FILTER_READY = false;
+
+function getEquipmentData() {
+  try {
+    var raw = localStorage.getItem(EQ_STORAGE_KEY);
+    if (raw) {
+      var arr = JSON.parse(raw);
+      if (Array.isArray(arr)) return arr;
+    }
+  } catch (e) {}
+  return EQUIPMENT_LIST.slice();
+}
+
+function saveEquipmentData(arr) {
+  try {
+    localStorage.setItem(EQ_STORAGE_KEY, JSON.stringify(arr));
+  } catch (e) {}
+}
+
+function initEquipmentFilter(force) {
+  var sel = document.getElementById("eqGroupFilter");
+  if (!sel) return;
+  if (EQ_FILTER_READY && !force && sel.options.length > 1) return;
+
+  var data = getEquipmentData();
+  var prevVal = sel.value;
+  var groups = [];
+  for (var i = 0; i < data.length; i++) {
+    var g = data[i].group;
+    if (g && groups.indexOf(g) === -1) groups.push(g);
+  }
+
+  sel.innerHTML = '<option value="">-- Tất cả nhóm --</option>';
+  for (var j = 0; j < groups.length; j++) {
+    var opt = document.createElement("option");
+    opt.value = groups[j];
+    opt.textContent = groups[j];
+    sel.appendChild(opt);
+  }
+  if (prevVal && groups.indexOf(prevVal) !== -1) sel.value = prevVal;
+  EQ_FILTER_READY = true;
+}
+
+function renderEquipmentList() {
+  initEquipmentFilter(false);
+  var tbody = document.getElementById("equipmentTableBody");
+  if (!tbody) return;
+
+  var data = getEquipmentData();
+  var countLabel = document.getElementById("eqCountLabel");
+  var kw = ((document.getElementById("eqSearchInput") && document.getElementById("eqSearchInput").value) || "")
+    .trim()
+    .toLowerCase();
+  var groupVal = (document.getElementById("eqGroupFilter") && document.getElementById("eqGroupFilter").value) || "";
+
+  var rows = [];
+  for (var i = 0; i < data.length; i++) {
+    var item = data[i];
+    var matchGroup = !groupVal || item.group === groupVal;
+    var matchKw = !kw || [
+      item.stt, item.group, item.name, item.reg,
+      item.assetCode, item.origin, item.yearMfg, item.yearUse, item.note
+    ].some(function(v) {
+      return String(v || "").toLowerCase().indexOf(kw) !== -1;
+    });
+    if (matchGroup && matchKw) {
+      rows.push({ item: item, index: i });
+    }
+  }
+
+  if (countLabel) {
+    countLabel.textContent = "Hiển thị: " + rows.length + " / " + data.length + " dòng";
+  }
+
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="10">Không có thiết bị phù hợp.</td></tr>';
+    return;
+  }
+
+  var html = "";
+  for (var r = 0; r < rows.length; r++) {
+    var it = rows[r].item;
+    var idx = rows[r].index;
+    html += "<tr>" +
+      "<td>" + (r + 1) + "</td>" +
+      '<td style="text-align:left;">' + (it.group || "") + "</td>" +
+      '<td style="text-align:left; font-weight:bold;">' + (it.name || "") + "</td>" +
+      "<td>" + (it.reg || "") + "</td>" +
+      "<td>" + (it.assetCode || "") + "</td>" +
+      "<td>" + (it.origin || "") + "</td>" +
+      "<td>" + (it.yearMfg || "") + "</td>" +
+      "<td>" + (it.yearUse || "") + "</td>" +
+      '<td style="text-align:left;">' + (it.note || "") + "</td>" +
+      '<td style="white-space:nowrap;">' +
+        '<button type="button" onclick="editEquipmentItem(' + idx + ')">Sửa</button> ' +
+        '<button type="button" onclick="deleteEquipmentItem(' + idx + ')">Xóa</button>' +
+      "</td>" +
+    "</tr>";
+  }
+  tbody.innerHTML = html;
+}
+
+function editEquipmentItem(idx) {
+  var data = getEquipmentData();
+  var it = data[idx];
+  if (!it) return;
+
+  var group = prompt("Nhóm TTB:", it.group || "");
+  if (group === null) return;
+  var name = prompt("Tên phương tiện / nhãn hiệu:", it.name || "");
+  if (name === null) return;
+  var reg = prompt("Biển đăng ký:", it.reg || "");
+  if (reg === null) return;
+  var assetCode = prompt("Mã tài sản:", it.assetCode || "");
+  if (assetCode === null) return;
+  var origin = prompt("Hãng / Nước SX:", it.origin || "");
+  if (origin === null) return;
+  var yearMfg = prompt("Năm SX:", it.yearMfg || "");
+  if (yearMfg === null) return;
+  var yearUse = prompt("Năm sử dụng:", it.yearUse || "");
+  if (yearUse === null) return;
+  var note = prompt("Ghi chú:", it.note || "");
+  if (note === null) return;
+
+  data[idx] = {
+    stt: it.stt || String(idx + 1),
+    group: group.trim(),
+    name: name.trim(),
+    reg: reg.trim(),
+    assetCode: assetCode.trim(),
+    origin: origin.trim(),
+    yearMfg: yearMfg.trim(),
+    yearUse: yearUse.trim(),
+    note: note.trim()
+  };
+
+  saveEquipmentData(data);
+  initEquipmentFilter(true);
+  renderEquipmentList();
+}
+
+function addEquipmentItem() {
+  var data = getEquipmentData();
+  var defaultGroup = (document.getElementById("eqGroupFilter") && document.getElementById("eqGroupFilter").value) || "";
+  var group = prompt("Nhóm TTB:", defaultGroup);
+  if (group === null) return;
+  var name = prompt("Tên phương tiện / nhãn hiệu:", "");
+  if (name === null) return;
+  var reg = prompt("Biển đăng ký:", "");
+  if (reg === null) return;
+
+  data.push({
+    stt: String(data.length + 1),
+    group: group.trim(),
+    name: name.trim(),
+    reg: reg.trim(),
+    assetCode: "",
+    origin: "",
+    yearMfg: "",
+    yearUse: "",
+    note: ""
+  });
+
+  saveEquipmentData(data);
+  initEquipmentFilter(true);
+  renderEquipmentList();
+}
+
+function deleteEquipmentItem(idx) {
+  var data = getEquipmentData();
+  var it = data[idx];
+  if (!it) return;
+  if (!confirm("Xóa thiết bị [" + (it.reg || it.name) + "]?")) return;
+  data.splice(idx, 1);
+  saveEquipmentData(data);
+  initEquipmentFilter(true);
+  renderEquipmentList();
+}
+
+function copyUpdatedEquipmentCode() {
+  var snippet = "var EQUIPMENT_LIST = " + JSON.stringify(getEquipmentData(), null, 2) + ";";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(snippet).catch(function() {});
+  }
+  prompt("Copy đoạn mã dưới đây để dán đè EQUIPMENT_LIST trong file:", snippet);
+}
+
+function resetEquipmentList() {
+  if (!confirm("Khôi phục danh sách thiết bị về bản gốc?")) return;
+  try { localStorage.removeItem(EQ_STORAGE_KEY); } catch (e) {}
+  initEquipmentFilter(true);
+  renderEquipmentList();
+}
+function addEquipmentItem() {
+  var data = getEquipmentData();
+  var defaultGroup = (document.getElementById("eqGroupFilter") && document.getElementById("eqGroupFilter").value) || "";
+  
+  var group = prompt("Nhóm TTB:", defaultGroup);
+  if (group === null) return;
+  var name = prompt("Tên phương tiện / nhãn hiệu:", "");
+  if (name === null) return;
+  var reg = prompt("Biển đăng ký:", "");
+  if (reg === null) return;
+  var assetCode = prompt("Mã tài sản (bỏ trống nếu chưa có):", "");
+  if (assetCode === null) return;
+  var origin = prompt("Hãng / Nước SX:", "");
+  if (origin === null) return;
+  var yearMfg = prompt("Năm SX:", "");
+  if (yearMfg === null) return;
+  var yearUse = prompt("Năm sử dụng:", "");
+  if (yearUse === null) return;
+  var note = prompt("Ghi chú:", "");
+  if (note === null) return;
+
+  data.push({
+    stt: String(data.length + 1),
+    group: group.trim(),
+    name: name.trim(),
+    reg: reg.trim(),
+    assetCode: assetCode.trim(),
+    origin: origin.trim(),
+    yearMfg: yearMfg.trim(),
+    yearUse: yearUse.trim(),
+    note: note.trim()
+  });
+
+  saveEquipmentData(data);
+  initEquipmentFilter(true);
+  renderEquipmentList();
+}
+
+// Tự động vẽ ngay không cần bấm ký tự vào ô tìm kiếm
+(function bindAutoRenderEquipment() {
+  function kick() {
+    renderEquipmentList();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", kick);
+  } else {
+    kick();
+  }
+  window.addEventListener("load", function() {
+    setTimeout(kick, 50);
+  });
+  document.addEventListener("click", function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest(".tab-btn, button") : null;
+    if (btn && btn.textContent && btn.textContent.indexOf("THIẾT BỊ") !== -1) {
+      setTimeout(kick, 20);
+    }
+  });
+})();
+</script>
+
 </body>
 
   <table id="configTable">
