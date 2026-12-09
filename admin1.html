@@ -1179,7 +1179,11 @@ button:disabled{
         onclick="showTab('deviceTab', event); renderDeviceList();">
   THIẾT BỊ
 </button>
-
+<!-- 👇 NÚT MỚI THÊM VÀO ĐÂY -->
+  <button class="tab-btn"
+          onclick="showTab('serviceRegTab', event)">
+    ĐĂNG KÝ DỊCH VỤ
+  </button>
 </div>
 <div id="deviceTab" class="tab-content">
   <h3>🛠️ DANH SÁCH THIẾT BỊ / PHƯƠNG TIỆN (PVMĐ)</h3>
@@ -1201,7 +1205,6 @@ button:disabled{
     </button>
     <span id="eqCountLabel" style="font-weight: bold;"></span>
   </div>
-
   <table id="equipmentTable">
     <thead>
       <tr>
@@ -1219,6 +1222,149 @@ button:disabled{
     </thead>
     <tbody id="equipmentTableBody"></tbody>
   </table>
+</div>
+<!-- TAB ĐĂNG KÝ DỊCH VỤ -->
+<div id="serviceRegTab" class="tab-content">
+  <div style="background: #fff; padding: 20px; border-radius: 10px; border: 1px solid #ccc; margin-top: 15px; max-width: 560px;">
+    <h3 style="margin-top: 0; color: #0b4f6c; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+      📝 ĐĂNG KÝ DỊCH VỤ CHUYẾN BAY
+    </h3>
+
+    <!-- Số hiệu chuyến bay -->
+    <div style="margin-bottom: 18px;">
+      <label for="serviceFlightNo" style="display: block; font-weight: bold; margin-bottom: 6px; color: #333;">
+        Số hiệu chuyến bay:
+      </label>
+      <input type="text"
+             id="serviceFlightNo"
+             placeholder="VD: VN1234"
+             oninput="this.value = this.value.toUpperCase()"
+             style="width: 100%; max-width: 260px; padding: 9px 12px; border: 1px solid #bbb; border-radius: 6px; font-size: 15px; font-weight: bold; text-transform: uppercase;">
+    </div>
+
+    <!-- Dịch vụ thử nghiệm: Xe thương gia (bấm để bật/tắt màu) -->
+    <div style="margin-bottom: 20px;">
+      <label style="display: block; font-weight: bold; margin-bottom: 8px; color: #333;">
+        Dịch vụ (bấm vào hình để chọn):
+      </label>
+
+      <label id="vipBusCard"
+             for="chkVipBus"
+             style="display: inline-flex; flex-direction: column; align-items: center; width: 170px; padding: 10px; border-radius: 10px; border: 2px solid #cbd5e1; background: #f8fafc; cursor: pointer; transition: all 0.2s ease; user-select: none;">
+        <input type="checkbox"
+               id="chkVipBus"
+               value="Xe thương gia"
+               onchange="toggleVipBusStyle()"
+               style="display: none;">
+
+        <!-- Hình trắng đen mặc định, bật màu khi tick -->
+        <img id="vipBusImg"
+             src="xe-thuong-gia.png"
+             alt="Xe thương gia"
+             style="width: 145px; height: 95px; object-fit: contain; filter: grayscale(100%) opacity(0.65); transition: all 0.2s ease;">
+
+        <span id="vipBusLabel"
+              style="margin-top: 8px; font-weight: bold; font-size: 14px; color: #64748b;">
+          Xe thương gia
+        </span>
+      </label>
+    </div>
+
+    <!-- 2 nút Zalo và Gmail -->
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+
+      <!-- Nút Send to Zalo -->
+      <button type="button"
+              onclick="sendServiceToZalo()"
+              style="display: inline-flex; align-items: center; gap: 8px; background: #0068FF; color: #fff; border: none; padding: 9px 16px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 2px 4px rgba(0,104,255,0.25);">
+        <svg width="22" height="22" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="48" height="48" rx="10" fill="white"/>
+          <path d="M35.6 25.1C35.6 18.8 30.2 14 23.8 14C17.4 14 12 18.8 12 25.1C12 28.4 13.5 31.3 15.9 33.3L14.5 37.5L19.1 35.8C20.6 36.3 22.2 36.5 23.8 36.5C30.2 36.5 35.6 31.4 35.6 25.1Z" fill="#0068FF"/>
+          <text x="15.5" y="28.5" fill="white" font-family="Arial, sans-serif" font-weight="bold" font-size="11">Zalo</text>
+        </svg>
+        <span>Send to Zalo</span>
+      </button>
+
+      <!-- Nút Send Gmail -->
+      <button type="button"
+              onclick="sendServiceToGmail()"
+              style="display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #3c4043; border: 1px solid #dadce0; padding: 9px 16px; border-radius: 6px; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+        <svg width="20" height="20" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#EA4335" d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/>
+          <path fill="#34A853" d="M18.545 11.73v9.273h3.819c.904 0 1.636-.732 1.636-1.636V5.457c0-2.023-2.309-3.178-3.927-1.964L18.545 4.64v7.09z"/>
+          <path fill="#4285F4" d="M0 5.457v13.909c0 .904.732 1.636 1.636 1.636h3.819V11.73L0 5.457z"/>
+          <path fill="#FBBC05" d="M18.545 4.64L12 9.548 5.455 4.64 3.927 3.493C2.309 2.28 0 3.434 0 5.457l5.455 6.273L12 16.64l6.545-4.91L24 5.457c0-2.023-2.309-3.178-3.927-1.964L18.545 4.64z"/>
+        </svg>
+        <span>Send Gmail</span>
+      </button>
+
+    </div>
+  </div>
+</div>
+<!-- POPUP XÁC NHẬN GỬI GMAIL NGAY TRÊN WEB -->
+<div id="gmailConfirmModal"
+     style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
+  <div style="background: #fff; width: 100%; max-width: 520px; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.25); overflow: hidden; border: 1px solid #e2e8f0;">
+    
+    <!-- Header Popup -->
+    <div style="background: #0b4f6c; color: #fff; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;">
+      <div style="display: flex; align-items: center; gap: 8px; font-weight: bold; font-size: 15px;">
+        <span>✉️ XÁC NHẬN GỬI GMAIL</span>
+      </div>
+      <button type="button"
+              onclick="closeGmailModal()"
+              style="background: transparent; border: none; color: #fff; font-size: 20px; line-height: 1; cursor: pointer;">
+        &times;
+      </button>
+    </div>
+
+    <!-- Nội dung Popup -->
+    <div style="padding: 18px;">
+      <div style="margin-bottom: 12px;">
+        <label for="modalGmailTo" style="display: block; font-size: 13px; font-weight: bold; color: #334155; margin-bottom: 4px;">
+          Người nhận (To):
+        </label>
+        <input type="email"
+               id="modalGmailTo"
+               placeholder="nhap-email@vietnamairlines.com"
+               style="width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px;">
+      </div>
+
+      <div style="margin-bottom: 12px;">
+        <label for="modalGmailSubject" style="display: block; font-size: 13px; font-weight: bold; color: #334155; margin-bottom: 4px;">
+          Tiêu đề:
+        </label>
+        <input type="text"
+               id="modalGmailSubject"
+               style="width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-weight: 600;">
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <label for="modalGmailBody" style="display: block; font-size: 13px; font-weight: bold; color: #334155; margin-bottom: 4px;">
+          Nội dung:
+        </label>
+        <textarea id="modalGmailBody"
+                  rows="6"
+                  style="width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; line-height: 1.45; resize: vertical;"></textarea>
+      </div>
+
+      <!-- 2 lựa chọn: Không gửi / Gửi -->
+      <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid #f1f5f9; padding-top: 14px;">
+        <button type="button"
+                onclick="closeGmailModal()"
+                style="padding: 8px 16px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; font-weight: bold; font-size: 14px; cursor: pointer;">
+          Không gửi
+        </button>
+
+        <button type="button"
+                id="btnConfirmSendGmail"
+                onclick="confirmSendGmail()"
+                style="padding: 8px 18px; border-radius: 6px; border: none; background: #16a34a; color: #fff; font-weight: bold; font-size: 14px; cursor: pointer; box-shadow: 0 2px 6px rgba(22,163,74,0.3);">
+          Gửi
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 <div id="configTab" class="tab-content">
 
@@ -8084,6 +8230,135 @@ function exportDReport() {
       if (loadingOverlay) loadingOverlay.style.display = "none";
       alert("Lỗi kết nối máy chủ khi xuất báo cáo!");
     });
+}
+</script>
+<script>
+// Đổi trạng thái trắng đen <-> có màu khi bấm vào hình Xe thương gia
+function toggleVipBusStyle() {
+  const checked = document.getElementById("chkVipBus").checked;
+  const card = document.getElementById("vipBusCard");
+  const img = document.getElementById("vipBusImg");
+  const label = document.getElementById("vipBusLabel");
+
+  if (checked) {
+    img.style.filter = "none";
+    card.style.borderColor = "#0068FF";
+    card.style.background = "#eff6ff";
+    label.style.color = "#0068FF";
+  } else {
+    img.style.filter = "grayscale(100%) opacity(0.65)";
+    card.style.borderColor = "#cbd5e1";
+    card.style.background = "#f8fafc";
+    label.style.color = "#64748b";
+  }
+}
+
+// Tạo nội dung đăng ký dịch vụ
+function getServiceRegContent() {
+  const flightNo = document.getElementById("serviceFlightNo").value.trim().toUpperCase();
+  if (!flightNo) {
+    alert("⚠️ Vui lòng nhập Số hiệu chuyến bay!");
+    document.getElementById("serviceFlightNo").focus();
+    return null;
+  }
+
+  const isVipBusSelected = document.getElementById("chkVipBus").checked;
+  if (!isVipBusSelected) {
+    alert("⚠️ Vui lòng bấm chọn hình dịch vụ Xe thương gia!");
+    return null;
+  }
+
+  const body =
+    `ĐĂNG KÝ DỊCH VỤ CHUYẾN BAY: ${flightNo}\n` +
+    `Dịch vụ: Xe thương gia\n` +
+    `Thời gian: ${new Date().toLocaleString("vi-VN")}`;
+
+  return {
+    flightNo: flightNo,
+    subject: `[ĐĂNG KÝ DỊCH VỤ] ${flightNo} - Xe thương gia`,
+    body: body
+  };
+}
+
+// Gửi qua Zalo
+function sendServiceToZalo() {
+  const data = getServiceRegContent();
+  if (!data) return;
+
+  navigator.clipboard.writeText(data.body).then(() => {
+    alert(`✅ Đã copy nội dung đăng ký Xe thương gia cho chuyến bay ${data.flightNo}!\nMở Zalo và dán (Ctrl+V) để gửi.`);
+    window.open("https://chat.zalo.me/", "_blank");
+  }).catch(() => {
+    window.open("https://chat.zalo.me/", "_blank");
+  });
+}
+
+// Mở popup ngay trên web khi bấm Send Gmail (không mở tab mới)
+function sendServiceToGmail() {
+  const data = getServiceRegContent();
+  if (!data) return;
+
+  const defaultTo = "votrungdung17@gmail.com"; // Điền email mặc định nếu muốn, VD: "ops.pqc@vietnamairlines.com"
+  document.getElementById("modalGmailTo").value = defaultTo;
+  document.getElementById("modalGmailSubject").value = data.subject;
+  document.getElementById("modalGmailBody").value = data.body;
+
+  const modal = document.getElementById("gmailConfirmModal");
+  modal.style.display = "flex";
+}
+
+// Đóng popup khi chọn "Không gửi" hoặc bấm dấu X
+function closeGmailModal() {
+  const modal = document.getElementById("gmailConfirmModal");
+  modal.style.display = "none";
+}
+
+// Xử lý khi bấm nút "Gửi" trong popup
+// Thay bằng link Web App exec của bạn (nếu trong file đã có biến URL sẵn thì dùng lại biến đó)
+const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzjRBkgKCPx0FWg_LBo78oNaux39Tvb-a25szr-S41XtoXkTa0r-ZmH8NP2Y47wMyt5yQ/exec";
+
+async function confirmSendGmail() {
+  const to = document.getElementById("modalGmailTo").value.trim();
+  const subject = document.getElementById("modalGmailSubject").value.trim();
+  const body = document.getElementById("modalGmailBody").value.trim();
+
+  if (!to) {
+    alert("⚠️ Vui lòng nhập địa chỉ Gmail người nhận!");
+    document.getElementById("modalGmailTo").focus();
+    return;
+  }
+
+  const btn = document.getElementById("btnConfirmSendGmail");
+  btn.disabled = true;
+  btn.textContent = "Đang gửi...";
+
+  try {
+    const response = await fetch(GAS_WEBAPP_URL, {
+      method: "POST",
+      // Dùng text/plain để tránh lỗi CORS preflight với Google Apps Script doPost
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "sendServiceEmail",
+        to: to,
+        subject: subject,
+        body: body
+      })
+    });
+
+    const result = await response.json();
+
+    if (result.status === "success") {
+      closeGmailModal();
+      alert("✅ " + result.message);
+    } else {
+      alert("❌ Gửi thất bại: " + (result.message || "Lỗi không xác định"));
+    }
+  } catch (error) {
+    alert("❌ Lỗi kết nối tới Apps Script: " + error.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Gửi";
+  }
 }
 </script>
 	<script>
