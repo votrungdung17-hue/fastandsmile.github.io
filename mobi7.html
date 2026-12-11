@@ -570,8 +570,9 @@
         const ataLocal   = normalizeTime(selectedRowObject.ata);
         const ataDisplay = ataLocal.replace(":", "");
         const preBoard   = (type === "gate") ? addMinutes(ataLocal, 15) : addMinutes(ataLocal, 10);
+        const onBoard = addMinutes(ataLocal, 33);
 
-        const text = `MVT\n${depFlight}/${day}.${acReg}.PQC\nCHOCK-ON : ${ataDisplay}\nEST PRE-BOARDING : ${preBoard}\n📌 Theo công văn số: 621/TCTHK-DVHK`;
+        const text = `MVT\n${depFlight}/${day}.${acReg}.PQC\nCHOCK-ON : ${ataDisplay}\nEST PRE-BOARDING : ${preBoard} - ${onBoard}\n📌 Theo công văn số: 621/TCTHK-DVHK`;
 
         document.getElementById("mvaOutput").textContent = text;
         if (navigator.clipboard) navigator.clipboard.writeText(text);
