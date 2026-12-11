@@ -4228,11 +4228,12 @@ function generateMVA(type){
         type === "gate"
             ? addMinutes(ataLocal,15)
             : addMinutes(ataLocal,10);
+	const onBoard = addMinutes(ataLocal, 33);
 
     const text = `MVT
 ${arrFlight}/${day}.${acReg}.PQC
 CHOCK-ON : ${ataObj.time}
-EST PRE-BOARDING : ${preBoard}
+EST PRE-BOARDING : ${preBoard} - ${onBoard}
 📌 Theo công văn số: 621/TCTHK-DVHK`;
 
     document.getElementById("occOutput").textContent = "";
