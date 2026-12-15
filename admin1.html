@@ -8281,25 +8281,35 @@ function getServiceRegContent() {
   };
 }
 
-// Gửi qua Zalo
-function sendServiceToZalo() {
-  const data = getServiceRegContent();
-  if (!data) return;
-
-  navigator.clipboard.writeText(data.body).then(() => {
-    alert(`✅ Đã copy nội dung đăng ký Xe thương gia cho chuyến bay ${data.flightNo}!\nMở Zalo và dán (Ctrl+V) để gửi.`);
-    window.open("https://chat.zalo.me/", "_blank");
-  }).catch(() => {
-    window.open("https://chat.zalo.me/", "_blank");
-  });
+// Copy nội dung chính vào bộ nhớ tạm
+async function copyMainContentToClipboard(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (err) {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    try {
+      const ok = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      return ok;
+    } catch (e) {
+      document.body.removeChild(textarea);
+      return false;
+    }
+  }
 }
 
-// Mở popup ngay trên web khi bấm Send Gmail (không mở tab mới)
 function sendServiceToGmail() {
   const data = getServiceRegContent();
   if (!data) return;
 
-  const defaultTo = "votrungdung17@gmail.com"; // Điền email mặc định nếu muốn, VD: "ops.pqc@vietnamairlines.com"
+  const defaultTo = "aoc.pqia@sunairport.vn"; // Điền email mặc định nếu muốn, VD: "ops.pqc@vietnamairlines.com"
   document.getElementById("modalGmailTo").value = defaultTo;
   document.getElementById("modalGmailSubject").value = data.subject;
   document.getElementById("modalGmailBody").value = data.body;
@@ -8349,8 +8359,13 @@ async function confirmSendGmail() {
     const result = await response.json();
 
     if (result.status === "success") {
+      const copied = await copyMainContentToClipboard(body);
       closeGmailModal();
-      alert("✅ " + result.message);
+      if (copied) {
+        alert("✅ " + result.message + "\n📋 Đã copy nội dung chính vào bộ nhớ tạm.");
+      } else {
+        alert("✅ " + result.message);
+      }
     } else {
       alert("❌ Gửi thất bại: " + (result.message || "Lỗi không xác định"));
     }
