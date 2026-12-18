@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Checklist Kiểm Soát Hành Lý Đi Tại Băng Chuyền - PQC</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              800: '#163b61',
+              900: '#0f2b48',
+              950: '#0a1d31',
+            },
+            skyaccent: '#0284c7',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Prevent scrolling while drawing on signature canvas */
+    .sig-canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Custom radio pill transitions */
+    .pill-radio input:checked + label.pill-yes {
+      background-color: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+      box-shadow: 0 2px 6px rgba(22, 163, 74, 0.3);
+    }
+    .pill-radio input:checked + label.pill-no {
+      background-color: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+    }
+    .pill-radio input:checked + label.pill-na {
+      background-color: #64748b;
+      color: #ffffff;
+      border-color: #64748b;
+      box-shadow: 0 2px 6px rgba(100, 116, 139, 0.3);
+    }
+
+    .toggle-binary input:checked + label.opt-yes {
+      background-color: #16a34a;
+      color: #ffffff;
+      border-color: #16a34a;
+    }
+    .toggle-binary input:checked + label.opt-no {
+      background-color: #ea580c;
+      color: #ffffff;
+      border-color: #ea580c;
+    }
+
+    /* Smooth accordion */
+    .group-body {
+      transition: max-height 0.25s ease-out;
+    }
+
+    /* Toast animation */
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translate(-50%, 16px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, 12px); }
+    }
+    .toast-active {
+      animation: slideUpFade 2.6s ease forwards;
+    }
+
+    /* Print styling for official A4 PDF report */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        font-size: 11px !important;
+        padding-bottom: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-show {
+        display: block !important;
+      }
+      .print-header {
+        background: #0f2b48 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        border-radius: 6px !important;
+        padding: 10px 14px !important;
+        margin-bottom: 10px !important;
+        position: static !important;
+      }
+      .tab-panel {
+        display: block !important;
+        opacity: 1 !important;
+        margin-bottom: 12px !important;
+        page-break-inside: avoid;
+      }
+      .card-box {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+      .print-sig-img {
+        display: block !important;
+        max-height: 90px;
+        margin: 0 auto;
+      }
+      .sig-canvas-wrap {
+        display: none !important;
+      }
+      input, textarea {
+        border: none !important;
+        border-bottom: 1px dashed #64748b !important;
+        background: transparent !important;
+        padding: 2px 4px !important;
+        border-radius: 0 !important;
+      }
+      .pill-radio label {
+        border: 1px solid #cbd5e1 !important;
+        padding: 2px 6px !important;
+        font-size: 10px !important;
+      }
+      .pill-radio input:checked + label {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .print-grid-2 {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 12px !important;
+      }
+    }
+  </style>
+</head>
+<body class="pb-24 min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="print-header bg-navy-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-0.5">
+            <!-- Aviation Icon SVG -->
+            <svg class="w-5 h-5 text-sky-400 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+            </svg>
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight uppercase">
+              Checklist Kiểm Soát Hành Lý Đi Tại Băng Chuyền
+            </h1>
+          </div>
+          <p class="text-[11px] sm:text-xs text-sky-200 font-medium leading-snug">
+            CONVEYOR / MAKE-UP AREA BAGGAGE CONTROL – SÂN BAY QUỐC TẾ PHÚ QUỐC (PQC)
+          </p>
+        </div>
+        <!-- Draft saved badge -->
+        <span id="saveIndicator" class="no-print shrink-0 inline-flex items-center gap-1 text-[10px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 px-2 py-0.5 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Đã lưu nháp
+        </span>
+      </div>
+
+      <!-- Metadata Badges -->
+      <div class="mt-2 flex flex-wrap gap-1.5 text-[10px] font-medium">
+        <span class="bg-navy-800/90 border border-sky-400/30 text-sky-100 px-2 py-0.5 rounded">Mã biểu mẫu: <b>Không mã hoá</b></span>
+        <span class="bg-navy-800/90 border border-sky-400/30 text-sky-100 px-2 py-0.5 rounded">Phiên bản: <b>1</b></span>
+        <span class="bg-navy-800/90 border border-sky-400/30 text-sky-100 px-2 py-0.5 rounded">Ngày hiệu lực: <b>01/11/2026</b></span>
+        <span class="bg-navy-800/90 border border-sky-400/30 text-sky-100 px-2 py-0.5 rounded">Khu vực: <b>Băng chuyền / Đảo hành lý</b></span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="no-print mt-2.5 flex items-center gap-2.5">
+        <div class="flex-1 h-2 bg-navy-950 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="progressText" class="text-[11px] font-bold text-sky-200 shrink-0 tabular-nums">0/13 mục</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-3xl w-full mx-auto px-3 sm:px-4 pt-4 flex-1">
+
+    <!-- Top Quick Action Bar (Desktop / Mobile convenient) -->
+    <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="text-xs text-slate-600 font-medium">
+        Hoàn tất 4 bước để in / xuất PDF biểu mẫu
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Xóa dữ liệu
+        </button>
+        <button type="button" onclick="handlePrint()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-skyaccent hover:bg-sky-700 rounded-lg shadow-sm transition active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          In / Xuất PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: THÔNG TIN CHUYẾN BAY ==================== -->
+    <section id="tab-1" class="tab-panel">
+      <div class="card-box bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold">1</span>
+          <h2 class="text-sm font-bold text-navy-900 uppercase tracking-wide">Thông tin chuyến bay & ca trực</h2>
+        </div>
+
+        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Số hiệu chuyến bay -->
+          <div>
+            <label for="flightNo" class="block text-xs font-semibold text-slate-700 mb-1">Số hiệu chuyến bay</label>
+            <input type="text" id="flightNo" data-save="flightNo" placeholder="VD: VN1824 / VJ322" class="w-full px-3.5 py-2.5 text-sm font-medium uppercase bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent focus:border-skyaccent outline-none transition">
+          </div>
+
+          <!-- Ngày bay -->
+          <div>
+            <label for="flightDate" class="block text-xs font-semibold text-slate-700 mb-1">Ngày bay</label>
+            <input type="date" id="flightDate" data-save="flightDate" class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent focus:border-skyaccent outline-none transition">
+          </div>
+
+          <!-- Chặng bay -->
+          <div>
+            <label for="routeDest" class="block text-xs font-semibold text-slate-700 mb-1">Chặng bay (Route)</label>
+            <div class="flex items-center bg-slate-50 border border-slate-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-skyaccent focus-within:border-skyaccent focus-within:bg-white transition">
+              <span class="px-3.5 py-2.5 bg-navy-900 text-white text-sm font-bold select-none">PQC -</span>
+              <input type="text" id="routeDest" data-save="routeDest" placeholder="HAN / SGN / ICN..." class="w-full px-3 py-2.5 text-sm font-medium uppercase bg-transparent outline-none">
+            </div>
+          </div>
+
+          <!-- Giờ khởi hành (STD) -->
+          <div>
+            <label for="stdTime" class="block text-xs font-semibold text-slate-700 mb-1">Giờ khởi hành (STD)</label>
+            <input type="time" id="stdTime" data-save="stdTime" class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent focus:border-skyaccent outline-none transition">
+          </div>
+
+          <!-- Số băng chuyền / Đảo chia -->
+          <div>
+            <label for="conveyorNo" class="block text-xs font-semibold text-slate-700 mb-1">Số băng chuyền / Đảo chia</label>
+            <input type="text" id="conveyorNo" data-save="conveyorNo" placeholder="VD: Đảo chia số 02" class="w-full px-3.5 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent focus:border-skyaccent outline-none transition">
+          </div>
+
+          <!-- Tổng số kiện / Trọng lượng -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="totalBags" class="block text-xs font-semibold text-slate-700 mb-1">Tổng số kiện</label>
+              <div class="relative">
+                <input type="number" min="0" inputmode="numeric" id="totalBags" data-save="totalBags" placeholder="0" class="w-full pl-3 pr-10 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent focus:border-skyaccent outline-none transition">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium">kiện</span>
+              </div>
+            </div>
+            <div>
+              <label for="totalWeight" class="block text-xs font-semibold text-slate-700 mb-1">Trọng lượng</label>
+              <div class="relative">
+                <input type="number" min="0" step="0.1" inputmode="decimal" id="totalWeight" data-save="totalWeight" placeholder="0" class="w-full pl-3 pr-8 py-2.5 text-sm font-medium bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent focus:border-skyaccent outline-none transition">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 font-medium">kg</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="no-print mt-4 flex justify-end">
+        <button type="button" onclick="switchTab(2)" class="inline-flex items-center gap-2 px-5 py-3 bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95">
+          Tiếp theo: Kiểm tra (13 mục)
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: KIỂM TRA (13 MỤC) ==================== -->
+    <section id="tab-2" class="tab-panel hidden">
+      <div class="mb-3 flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold">2</span>
+        <h2 class="text-sm font-bold text-navy-900 uppercase tracking-wide">Nội dung kiểm soát quá trình phục vụ tại băng chuyền</h2>
+      </div>
+
+      <!-- Dynamic Checklist Groups Container -->
+      <div id="checklistContainer" class="space-y-4"></div>
+
+      <!-- Quick Conclusion Box -->
+      <div class="card-box mt-5 bg-white rounded-2xl shadow-sm border-2 border-skyaccent/40 overflow-hidden">
+        <div class="bg-sky-50 px-4 py-2.5 border-b border-sky-200">
+          <h3 class="text-xs sm:text-sm font-extrabold text-navy-900 uppercase tracking-wide">
+            Kết luận nhanh tại băng chuyền:
+          </h3>
+        </div>
+        <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50">
+            <input type="radio" name="quickConclusion" value="KHONG" data-save-radio="quickConclusion" class="mt-0.5 w-4 h-4 text-emerald-600 accent-emerald-600">
+            <div>
+              <span class="block text-sm font-bold text-slate-800">KHÔNG có hành lý rách vỡ phát sinh</span>
+              <span class="block text-xs text-slate-500 mt-0.5">Toàn bộ hành lý nguyên vẹn khi bàn giao</span>
+            </div>
+          </label>
+          <label class="relative flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 cursor-pointer hover:bg-slate-50 transition has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50">
+            <input type="radio" name="quickConclusion" value="CO" data-save-radio="quickConclusion" class="mt-0.5 w-4 h-4 text-rose-600 accent-rose-600">
+            <div>
+              <span class="block text-sm font-bold text-rose-700">CÓ hành lý rách vỡ</span>
+              <span class="block text-xs text-rose-600/80 mt-0.5">Ghi chi tiết tại Mục 3 (Rách vỡ / LRT)</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="no-print mt-4 flex items-center justify-between gap-2">
+        <button type="button" onclick="switchTab(1)" class="inline-flex items-center gap-1.5 px-4 py-3 bg-white border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Quay lại
+        </button>
+        <button type="button" onclick="switchTab(3)" class="inline-flex items-center gap-2 px-5 py-3 bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95">
+          Tiếp theo: Rách vỡ (LRT)
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: RÁCH VỠ (LRT) ==================== -->
+    <section id="tab-3" class="tab-panel hidden">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold">3</span>
+          <h2 class="text-sm font-bold text-navy-900 uppercase tracking-wide">Bảng ghi nhận hành lý rách vỡ & miễn trừ (LRT)</h2>
+        </div>
+        <button type="button" onclick="addDamageRow()" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2 bg-skyaccent hover:bg-sky-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Thêm kiện
+        </button>
+      </div>
+
+      <!-- Dynamic Damage Records List -->
+      <div id="damageContainer" class="space-y-3"></div>
+
+      <div class="no-print mt-4 flex items-center justify-between gap-2">
+        <button type="button" onclick="switchTab(2)" class="inline-flex items-center gap-1.5 px-4 py-3 bg-white border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Quay lại
+        </button>
+        <button type="button" onclick="switchTab(4)" class="inline-flex items-center gap-2 px-5 py-3 bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold rounded-xl shadow-sm transition active:scale-95">
+          Tiếp theo: Ký tên (Sign)
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: KÝ TÊN (SIGN) ==================== -->
+    <section id="tab-4" class="tab-panel hidden">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-navy-900 text-white text-xs font-bold">4</span>
+        <h2 class="text-sm font-bold text-navy-900 uppercase tracking-wide">Xác nhận & Ký tên</h2>
+      </div>
+
+      <div class="print-grid-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Sign Block 1: Airline Rep -->
+        <div class="card-box bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-navy-900 text-white px-4 py-3">
+            <h3 class="text-xs sm:text-sm font-bold uppercase leading-snug">Đại diện Hãng hàng không / Đại diện</h3>
+            <p class="text-[10px] text-sky-200 font-medium tracking-wide">AIRLINE / STATION REPRESENTATIVE</p>
+          </div>
+          <div class="p-4 space-y-3">
+            <p class="text-xs text-slate-600 italic bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+              Xác nhận đã kiểm tra thực tế tình trạng hành lý tại băng chuyền.
+            </p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên</label>
+              <input type="text" id="airlineName" data-save="airlineName" placeholder="Nhập họ và tên..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Chức vụ / Mã NV</label>
+              <input type="text" id="airlineRole" data-save="airlineRole" placeholder="VD: Giám sát viên / NV012" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+            </div>
+
+            <!-- Signature Canvas -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-slate-700">Chữ ký điện tử</label>
+                <button type="button" onclick="clearSignature('airline')" class="no-print text-[11px] font-semibold text-rose-600 hover:text-rose-700 px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 transition">
+                  Xóa chữ ký
+                </button>
+              </div>
+              <div class="sig-canvas-wrap relative bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl overflow-hidden">
+                <canvas id="sigAirline" class="sig-canvas w-full h-36 block"></canvas>
+                <span id="placeholderAirline" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400 font-medium select-none">
+                  Ký tên tại đây bằng tay hoặc chuột
+                </span>
+              </div>
+              <img id="printSigAirline" class="print-sig-img hidden" alt="Chữ ký Đại diện Hãng">
+            </div>
+
+            <!-- Date & Time -->
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Giờ xác nhận</label>
+                <input type="time" id="airlineTime" data-save="airlineTime" class="w-full px-2.5 py-2 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ngày xác nhận</label>
+                <input type="date" id="airlineDate" data-save="airlineDate" class="w-full px-2.5 py-2 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+              </div>
+            </div>
+            <button type="button" onclick="setNow('airline')" class="no-print w-full py-2 text-xs font-semibold text-skyaccent bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition active:scale-95">
+              ⏱ Lấy giờ hiện tại
+            </button>
+          </div>
+        </div>
+
+        <!-- Sign Block 2: Ground Handling -->
+        <div class="card-box bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-navy-800 text-white px-4 py-3">
+            <h3 class="text-xs sm:text-sm font-bold uppercase leading-snug">Công ty Phục vụ mặt đất</h3>
+            <p class="text-[10px] text-sky-200 font-medium tracking-wide">GROUND HANDLING COMPANY</p>
+          </div>
+          <div class="p-4 space-y-3">
+            <p class="text-xs text-slate-600 italic bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+              Xác nhận đã kiểm tra thực tế tình trạng hành lý tại băng chuyền.
+            </p>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Họ và tên</label>
+              <input type="text" id="groundName" data-save="groundName" placeholder="Nhập họ và tên..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Chức vụ / Mã NV</label>
+              <input type="text" id="groundRole" data-save="groundRole" placeholder="VD: Tổ trưởng bốc xếp / GH045" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+            </div>
+
+            <!-- Signature Canvas -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-slate-700">Chữ ký điện tử</label>
+                <button type="button" onclick="clearSignature('ground')" class="no-print text-[11px] font-semibold text-rose-600 hover:text-rose-700 px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 transition">
+                  Xóa chữ ký
+                </button>
+              </div>
+              <div class="sig-canvas-wrap relative bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl overflow-hidden">
+                <canvas id="sigGround" class="sig-canvas w-full h-36 block"></canvas>
+                <span id="placeholderGround" class="pointer-events-none absolute inset-0 flex items-center justify-center text-xs text-slate-400 font-medium select-none">
+                  Ký tên tại đây bằng tay hoặc chuột
+                </span>
+              </div>
+              <img id="printSigGround" class="print-sig-img hidden" alt="Chữ ký Công ty Phục vụ mặt đất">
+            </div>
+
+            <!-- Date & Time -->
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Giờ xác nhận</label>
+                <input type="time" id="groundTime" data-save="groundTime" class="w-full px-2.5 py-2 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ngày xác nhận</label>
+                <input type="date" id="groundDate" data-save="groundDate" class="w-full px-2.5 py-2 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+              </div>
+            </div>
+            <button type="button" onclick="setNow('ground')" class="no-print w-full py-2 text-xs font-semibold text-skyaccent bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition active:scale-95">
+              ⏱ Lấy giờ hiện tại
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Print Button CTA -->
+      <div class="no-print mt-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <button type="button" onclick="switchTab(3)" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-3 bg-white border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Quay lại
+        </button>
+        <button type="button" onclick="handlePrint()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-md transition active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          Hoàn tất & In / Xuất PDF
+        </button>
+      </div>
+    </section>
+
+    <!-- Official Footer Note -->
+    <footer class="mt-6 mb-4 text-center px-2">
+      <p class="text-[11px] text-slate-500 italic leading-relaxed">
+        Lưu ý: Biểu mẫu này tập trung kiểm soát chất lượng phục vụ, tình trạng rách vỡ và xác nhận miễn trừ tại khu vực băng chuyền – Sân bay Quốc tế Phú Quốc (PQC).
+      </p>
+    </footer>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM TAB NAVIGATION ==================== -->
+  <nav class="no-print fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,43,72,0.08)]">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button type="button" data-tab="1" onclick="switchTab(1)" class="tab-btn flex flex-col items-center justify-center gap-1 text-navy-900 border-t-2 border-skyaccent bg-sky-50/50 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+        <span class="text-[10px] font-bold">1. Chuyến bay</span>
+      </button>
+      <button type="button" data-tab="2" onclick="switchTab(2)" class="tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 border-t-2 border-transparent hover:text-navy-900 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[10px] font-semibold">2. Kiểm tra</span>
+      </button>
+      <button type="button" data-tab="3" onclick="switchTab(3)" class="tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 border-t-2 border-transparent hover:text-navy-900 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span class="text-[10px] font-semibold">3. Rách vỡ</span>
+      </button>
+      <button type="button" data-tab="4" onclick="switchTab(4)" class="tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 border-t-2 border-transparent hover:text-navy-900 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+        <span class="text-[10px] font-semibold">4. Ký tên</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== CUSTOM RESET CONFIRMATION MODAL ==================== -->
+  <div id="resetModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 text-center">
+      <div class="mx-auto w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">Xóa toàn bộ dữ liệu?</h3>
+      <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+        Tất cả thông tin chuyến bay, 13 mục kiểm tra, danh sách rách vỡ và chữ ký điện tử sẽ bị xóa để tạo biểu mẫu mới.
+      </p>
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button type="button" onclick="closeResetModal()" class="py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Hủy</button>
+        <button type="button" onclick="confirmReset()" class="py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">Xóa làm mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="no-print fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-navy-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = 'pqc_baggage_checklist_v1';
+
+    // 13 Checklist Items grouped into 3 sections accurately from the document
+    const CHECKLIST_GROUPS = [
+      {
+        id: 'grp1',
+        title: 'I. VẬN HÀNH & PHỤC VỤ HÀNH LÝ TẠI BĂNG CHUYỀN (BHS / MAKE-UP AREA)',
+        items: [
+          { id: 1, text: 'Băng chuyền hoạt động ổn định, không có vật cản, bề mặt sạch sẽ, không có cạnh sắc nhọn gây rách/xước hành lý.' },
+          { id: 2, text: 'Nhân viên đón hành lý đúng vị trí, thao tác nhẹ nhàng; tuyệt đối không quăng ném, kéo lê hoặc làm rơi hành lý khỏi băng chuyền.' },
+          { id: 3, text: 'Hành lý ra đúng đảo chia/băng chuyền theo số hiệu chuyến bay; kịp thời tách lọc hành lý nhầm chuyến (nếu có).' },
+          { id: 4, text: 'Phân loại, xếp riêng đúng nhóm hành lý: Priority/Business, Fragile (Dễ vỡ), Heavy (Nặng), OOG (Quá khổ), DAA/WCHC...' },
+          { id: 5, text: 'Sắp xếp hành lý lên xe kéo (dolly)/container gọn gàng, đúng tải; không đè vật nặng lên kiện dễ vỡ.' },
+          { id: 6, text: 'Che bạt/phủ kín bảo vệ hành lý ngay khi tập kết xong (đặc biệt khi thời tiết mưa hoặc nắng gắt tại PQC).' },
+        ]
+      },
+      {
+        id: 'grp2',
+        title: 'II. KIỂM TRA TÌNH TRẠNG RÁCH VỠ & MIỄN TRỪ TRÁCH NHIỆM (DAMAGE & LRT CHECK)',
+        items: [
+          { id: 7, text: 'Có phát hiện hành lý rách, vỡ, móp, bung khóa, gãy bánh xe/tay kéo hoặc ướt tại băng chuyền không? (Nếu CÓ → ghi rõ tại Mục 3).' },
+          { id: 8, text: 'Các kiện hành lý rách vỡ phát hiện tại băng chuyền đã được đối chiếu xem có dán thẻ miễn trừ (Limited Release Tag - LRT) chưa?' },
+          { id: 9, text: 'Xác nhận hành lý thuộc diện miễn trừ đã có đầy đủ CHỮ KÝ CỦA HÀNH KHÁCH tại khu vực làm thủ tục check-in hay chưa.' },
+          { id: 10, text: 'Trường hợp hành lý rách vỡ tại băng chuyền nhưng CHƯA có ký miễn trừ: đã báo ngay cho Đại diện hãng & chụp ảnh làm bằng chứng.' },
+          { id: 11, text: 'Đã hỗ trợ quấn màng bọc/dán băng keo gia cố tạm thời hoặc lập biên bản bất thường (nếu có yêu cầu từ Đại diện hãng).' },
+        ]
+      },
+      {
+        id: 'grp3',
+        title: 'III. KIỂM ĐẾM & BÀN GIAO RA TÀU BAY',
+        items: [
+          { id: 12, text: 'Kiểm đếm số lượng kiện thực tế trên xe kéo (dolly)/ULD khớp 100% với số lượng xuất ra từ băng chuyền / hệ thống.' },
+          { id: 13, text: 'Khóa chốt an toàn xe kéo (dolly) chắc chắn trước khi kéo rời khu vực băng chuyền ra sân đỗ.' },
+        ]
+      }
+    ];
+
+    // Global State
+    let state = {
+      fields: {},
+      checks: {}, // { 1: { status: 'YES'|'NO'|'NA', note: '' } }
+      damageRows: [], // [{ tagNo, paxName, desc, lrtSigned, photoTaken, action }]
+      signatures: {
+        airline: null,
+        ground: null
+      }
+    };
+
+    // Signature Canvas controllers
+    const sigControllers = {};
+
+    // ---------- UTILITY FUNCTIONS ----------
+    function getTodayISO() {
+      const now = new Date();
+      const tzOffset = now.getTimezoneOffset() * 60000;
+      return new Date(now - tzOffset).toISOString().slice(0, 10);
+    }
+
+    function getCurrentTimeHHMM() {
+      const now = new Date();
+      return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden', 'toast-active');
+      void toast.offsetWidth;
+      toast.classList.add('toast-active');
+      setTimeout(() => toast.classList.add('hidden'), 2700);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const ind = document.getElementById('saveIndicator');
+        if (ind) {
+          ind.classList.add('opacity-100');
+        }
+      } catch (e) {
+        console.warn('Could not save draft to localStorage:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = Object.assign(state, parsed);
+        }
+      } catch (e) {
+        console.warn('Could not load draft:', e);
+      }
+      // Ensure default 4 empty rows for damage table
+      if (!Array.isArray(state.damageRows) || state.damageRows.length === 0) {
+        state.damageRows = Array.from({ length: 4 }, () => ({
+          tagNo: '', paxName: '', desc: '', lrtSigned: '', photoTaken: '', action: ''
+        }));
+      }
+    }
+
+    // ---------- TAB NAVIGATION ----------
+    function switchTab(tabNum) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabNum);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isCurrent = Number(btn.dataset.tab) === tabNum;
+        btn.classList.toggle('text-navy-900', isCurrent);
+        btn.classList.toggle('border-skyaccent', isCurrent);
+        btn.classList.toggle('bg-sky-50/50', isCurrent);
+        btn.classList.toggle('text-slate-500', !isCurrent);
+        btn.classList.toggle('border-transparent', !isCurrent);
+        const label = btn.querySelector('span');
+        if (label) {
+          label.classList.toggle('font-bold', isCurrent);
+          label.classList.toggle('font-semibold', !isCurrent);
+        }
+      });
+
+      // Resize signature canvases when entering Tab 4 so DPI & coordinates are exact
+      if (tabNum === 4) {
+        setTimeout(() => {
+          Object.values(sigControllers).forEach(ctrl => ctrl.resizeAndRestore());
+        }, 50);
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- RENDER CHECKLIST (TAB 2) ----------
+    function renderChecklist() {
+      const container = document.getElementById('checklistContainer');
+      container.innerHTML = CHECKLIST_GROUPS.map(grp => `
+        <div class="card-box bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <button type="button" onclick="toggleGroup('${grp.id}')" class="w-full text-left bg-navy-900 text-white px-4 py-3 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold leading-snug">${grp.title}</span>
+            <svg id="icon-${grp.id}" class="no-print w-4 h-4 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="body-${grp.id}" class="divide-y divide-slate-200">
+            ${grp.items.map(item => {
+              const saved = state.checks[item.id] || { status: '', note: '' };
+              return `
+                <div class="p-3.5 sm:p-4">
+                  <div class="flex items-start gap-2.5">
+                    <span class="shrink-0 w-6 h-6 rounded-lg bg-slate-100 text-navy-900 text-xs font-extrabold flex items-center justify-center mt-0.5">${item.id}</span>
+                    <div class="flex-1 min-w-0">
+                      <p class="text-[13px] sm:text-sm text-slate-800 font-medium leading-snug">${item.text}</p>
+                      
+                      <!-- Segmented Touch Pills -->
+                      <div class="mt-3 grid grid-cols-3 gap-2 pill-radio">
+                        <div>
+                          <input type="radio" name="chk-${item.id}" id="chk-${item.id}-yes" value="YES" class="sr-only" ${saved.status === 'YES' ? 'checked' : ''} onchange="updateCheckStatus(${item.id}, 'YES')">
+                          <label for="chk-${item.id}-yes" class="pill-yes block text-center py-2 px-1 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 text-emerald-700 cursor-pointer select-none transition active:scale-95">
+                            ✓ Đạt (Yes)
+                          </label>
+                        </div>
+                        <div>
+                          <input type="radio" name="chk-${item.id}" id="chk-${item.id}-no" value="NO" class="sr-only" ${saved.status === 'NO' ? 'checked' : ''} onchange="updateCheckStatus(${item.id}, 'NO')">
+                          <label for="chk-${item.id}-no" class="pill-no block text-center py-2 px-1 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 text-rose-700 cursor-pointer select-none transition active:scale-95">
+                            ✕ K.Đạt (No)
+                          </label>
+                        </div>
+                        <div>
+                          <input type="radio" name="chk-${item.id}" id="chk-${item.id}-na" value="NA" class="sr-only" ${saved.status === 'NA' ? 'checked' : ''} onchange="updateCheckStatus(${item.id}, 'NA')">
+                          <label for="chk-${item.id}-na" class="pill-na block text-center py-2 px-1 text-xs font-bold rounded-xl border border-slate-200 bg-slate-50 text-slate-600 cursor-pointer select-none transition active:scale-95">
+                            — K.AD (N/A)
+                          </label>
+                        </div>
+                      </div>
+
+                      <!-- Note Input -->
+                      <input type="text" placeholder="Ghi chú / Tình trạng thực tế..." value="${escapeAttr(saved.note || '')}" oninput="updateCheckNote(${item.id}, this.value)" class="mt-2.5 w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none transition">
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+      updateProgress();
+    }
+
+    function toggleGroup(id) {
+      const body = document.getElementById('body-' + id);
+      const icon = document.getElementById('icon-' + id);
+      if (!body) return;
+      const isHidden = body.classList.toggle('hidden');
+      if (icon) icon.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
+    }
+
+    function updateCheckStatus(itemId, status) {
+      if (!state.checks[itemId]) state.checks[itemId] = { status: '', note: '' };
+      state.checks[itemId].status = status;
+      saveState();
+      updateProgress();
+    }
+
+    function updateCheckNote(itemId, note) {
+      if (!state.checks[itemId]) state.checks[itemId] = { status: '', note: '' };
+      state.checks[itemId].note = note;
+      saveState();
+    }
+
+    function updateProgress() {
+      const total = 13;
+      let done = 0;
+      for (let i = 1; i <= total; i++) {
+        if (state.checks[i] && state.checks[i].status) done++;
+      }
+      const pct = Math.round((done / total) * 100);
+      const bar = document.getElementById('progressBar');
+      const txt = document.getElementById('progressText');
+      if (bar) bar.style.width = pct + '%';
+      if (txt) txt.textContent = `${done}/${total} mục`;
+    }
+
+    // ---------- RENDER DAMAGE / LRT TABLE (TAB 3) ----------
+    function renderDamageRows() {
+      const container = document.getElementById('damageContainer');
+      container.innerHTML = state.damageRows.map((row, idx) => `
+        <div class="card-box bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-2 flex items-center justify-between">
+            <span class="text-xs font-extrabold text-navy-900">Kiện #${idx + 1}</span>
+            ${state.damageRows.length > 1 ? `
+              <button type="button" onclick="removeDamageRow(${idx})" class="no-print text-[11px] font-semibold text-rose-600 hover:text-rose-700 px-2 py-0.5 rounded hover:bg-rose-50 transition">
+                Xóa dòng
+              </button>
+            ` : ''}
+          </div>
+          <div class="p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Số thẻ hành lý (Tag No.)</label>
+              <input type="text" value="${escapeAttr(row.tagNo)}" oninput="updateDamageField(${idx}, 'tagNo', this.value)" placeholder="VD: VN 123456" class="w-full px-3 py-2 text-xs font-medium uppercase bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tên hành khách</label>
+              <input type="text" value="${escapeAttr(row.paxName)}" oninput="updateDamageField(${idx}, 'paxName', this.value)" placeholder="Họ tên hành khách..." class="w-full px-3 py-2 text-xs font-medium uppercase bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Mô tả tình trạng (Rách/Vỡ/Ướt/Gãy...)</label>
+              <input type="text" value="${escapeAttr(row.desc)}" oninput="updateDamageField(${idx}, 'desc', this.value)" placeholder="Mô tả chi tiết vị trí & mức độ hư hỏng..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+            </div>
+
+            <!-- Toggle 1: LRT Signed -->
+            <div class="toggle-binary">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Có ký LRT tại quầy?</label>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <input type="radio" name="lrt-${idx}" id="lrt-${idx}-yes" class="sr-only" ${row.lrtSigned === 'CO' ? 'checked' : ''} onchange="updateDamageField(${idx}, 'lrtSigned', 'CO')">
+                  <label for="lrt-${idx}-yes" class="opt-yes block text-center py-2 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700 cursor-pointer select-none transition">Có</label>
+                </div>
+                <div>
+                  <input type="radio" name="lrt-${idx}" id="lrt-${idx}-no" class="sr-only" ${row.lrtSigned === 'CHUA' ? 'checked' : ''} onchange="updateDamageField(${idx}, 'lrtSigned', 'CHUA')">
+                  <label for="lrt-${idx}-no" class="opt-no block text-center py-2 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700 cursor-pointer select-none transition">Chưa</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Toggle 2: Photo Taken -->
+            <div class="toggle-binary">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Đã chụp ảnh bằng chứng?</label>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <input type="radio" name="photo-${idx}" id="photo-${idx}-yes" class="sr-only" ${row.photoTaken === 'CO' ? 'checked' : ''} onchange="updateDamageField(${idx}, 'photoTaken', 'CO')">
+                  <label for="photo-${idx}-yes" class="opt-yes block text-center py-2 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700 cursor-pointer select-none transition">Có</label>
+                </div>
+                <div>
+                  <input type="radio" name="photo-${idx}" id="photo-${idx}-no" class="sr-only" ${row.photoTaken === 'CHUA' ? 'checked' : ''} onchange="updateDamageField(${idx}, 'photoTaken', 'CHUA')">
+                  <label for="photo-${idx}-no" class="opt-no block text-center py-2 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-700 cursor-pointer select-none transition">Chưa</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Hướng xử lý / Ghi chú</label>
+              <input type="text" value="${escapeAttr(row.action)}" oninput="updateDamageField(${idx}, 'action', this.value)" placeholder="Quấn màng bọc, báo Đại diện hãng, lập biên bản..." class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-skyaccent outline-none">
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addDamageRow() {
+      state.damageRows.push({ tagNo: '', paxName: '', desc: '', lrtSigned: '', photoTaken: '', action: '' });
+      saveState();
+      renderDamageRows();
+      showToast('Đã thêm kiện mới');
+    }
+
+    function removeDamageRow(idx) {
+      state.damageRows.splice(idx, 1);
+      saveState();
+      renderDamageRows();
+    }
+
+    function updateDamageField(idx, field, value) {
+      if (state.damageRows[idx]) {
+        state.damageRows[idx][field] = value;
+        saveState();
+      }
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // ---------- SIGNATURE PAD (HIGH-DPI, TOUCH & MOUSE) ----------
+    function initSignaturePad(key, canvasId, placeholderId, printImgId) {
+      const canvas = document.getElementById(canvasId);
+      const placeholder = document.getElementById(placeholderId);
+      const printImg = document.getElementById(printImgId);
+      const ctx = canvas.getContext('2d');
+      let drawing = false;
+      let hasStroke = false;
+
+      function configureCtx() {
+        ctx.lineWidth = 2.4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#0f2b48';
+      }
+
+      function resizeAndRestore() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        configureCtx();
+
+        if (state.signatures[key]) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, rect.width, rect.height);
+            hasStroke = true;
+            placeholder.classList.add('hidden');
+            printImg.src = state.signatures[key];
+          };
+          img.src = state.signatures[key];
+        } else {
+          hasStroke = false;
+          placeholder.classList.remove('hidden');
+          printImg.src = '';
+        }
+      }
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function startDraw(e) {
+        e.preventDefault();
+        drawing = true;
+        hasStroke = true;
+        placeholder.classList.add('hidden');
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      }
+
+      function moveDraw(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      }
+
+      function endDraw(e) {
+        if (!drawing) return;
+        if (e) e.preventDefault();
+        drawing = false;
+        ctx.closePath();
+        if (hasStroke) {
+          const dataUrl = canvas.toDataURL('image/png');
+          state.signatures[key] = dataUrl;
+          printImg.src = dataUrl;
+          saveState();
+        }
+      }
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw, { passive: false });
+      canvas.addEventListener('touchcancel', endDraw, { passive: false });
+
+      sigControllers[key] = {
+        resizeAndRestore,
+        clear: () => {
+          const rect = canvas.getBoundingClientRect();
+          ctx.clearRect(0, 0, rect.width, rect.height);
+          hasStroke = false;
+          state.signatures[key] = null;
+          printImg.src = '';
+          placeholder.classList.remove('hidden');
+          saveState();
+        }
+      };
+
+      resizeAndRestore();
+    }
+
+    function clearSignature(key) {
+      if (sigControllers[key]) {
+        sigControllers[key].clear();
+        showToast('Đã xóa chữ ký');
+      }
+    }
+
+    function setNow(prefix) {
+      const timeInput = document.getElementById(prefix + 'Time');
+      const dateInput = document.getElementById(prefix + 'Date');
+      const t = getCurrentTimeHHMM();
+      const d = getTodayISO();
+      if (timeInput) {
+        timeInput.value = t;
+        state.fields[prefix + 'Time'] = t;
+      }
+      if (dateInput) {
+        dateInput.value = d;
+        state.fields[prefix + 'Date'] = d;
+      }
+      saveState();
+      showToast('Đã cập nhật giờ & ngày hiện tại');
+    }
+
+    // ---------- BIND STATIC INPUTS ----------
+    function bindFormInputs() {
+      document.querySelectorAll('[data-save]').forEach(el => {
+        const key = el.dataset.save;
+        if (state.fields[key] !== undefined) {
+          el.value = state.fields[key];
+        } else if (el.type === 'date') {
+          // Default date inputs to today
+          const today = getTodayISO();
+          el.value = today;
+          state.fields[key] = today;
+        }
+        el.addEventListener('input', () => {
+          state.fields[key] = el.value;
+          saveState();
+        });
+      });
+
+      document.querySelectorAll('[data-save-radio]').forEach(el => {
+        const key = el.dataset.saveRadio;
+        if (state.fields[key] === el.value) {
+          el.checked = true;
+        }
+        el.addEventListener('change', () => {
+          state.fields[key] = el.value;
+          saveState();
+        });
+      });
+    }
+
+    // ---------- PRINT / PDF ----------
+    function handlePrint() {
+      // Ensure print signature images are up to date
+      if (state.signatures.airline) {
+        document.getElementById('printSigAirline').src = state.signatures.airline;
+      }
+      if (state.signatures.ground) {
+        document.getElementById('printSigGround').src = state.signatures.ground;
+      }
+      window.print();
+    }
+
+    // ---------- RESET MODAL ----------
+    function openResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('resetModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        fields: {},
+        checks: {},
+        damageRows: Array.from({ length: 4 }, () => ({
+          tagNo: '', paxName: '', desc: '', lrtSigned: '', photoTaken: '', action: ''
+        })),
+        signatures: { airline: null, ground: null }
+      };
+      // Reset inputs
+      document.querySelectorAll('[data-save]').forEach(el => {
+        el.value = el.type === 'date' ? getTodayISO() : '';
+        if (el.type === 'date') state.fields[el.dataset.save] = el.value;
+      });
+      document.querySelectorAll('[data-save-radio]').forEach(el => el.checked = false);
+      renderChecklist();
+      renderDamageRows();
+      Object.values(sigControllers).forEach(ctrl => ctrl.clear());
+      closeResetModal();
+      switchTab(1);
+      showToast('Đã làm mới toàn bộ biểu mẫu');
+    }
+
+    // ---------- INITIALIZE APP ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      bindFormInputs();
+      renderChecklist();
+      renderDamageRows();
+      initSignaturePad('airline', 'sigAirline', 'placeholderAirline', 'printSigAirline');
+      initSignaturePad('ground', 'sigGround', 'placeholderGround', 'printSigGround');
+      switchTab(1);
+    });
+
+    window.addEventListener('resize', () => {
+      const tab4 = document.getElementById('tab-4');
+      if (tab4 && !tab4.classList.contains('hidden')) {
+        Object.values(sigControllers).forEach(ctrl => ctrl.resizeAndRestore());
+      }
+    });
+  </script>
+</body>
+</html>
