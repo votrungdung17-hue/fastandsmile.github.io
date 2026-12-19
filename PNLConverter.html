@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CM Data to PNL Converter</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        aviation: {
+                            DEFAULT: '#005b96',
+                            dark: '#004270',
+                            light: '#e6f0f7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for Textareas */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .dark-scroll::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .dark-scroll::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        .drag-active {
+            border-color: #005b96 !important;
+            background-color: #e6f0f7 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-md border-b-4 border-aviation sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-aviation p-2.5 rounded-xl shadow-inner">
+                    <i data-lucide="plane-takeoff" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">CM Data to PNL Converter</h1>
+                    <p class="text-xs text-slate-300">Chuyển đổi dữ liệu JFE Screen Copy sang định dạng IATA PNL chuẩn</p>
+                </div>
+            </div>
+            
+            <!-- Config Quick Inputs -->
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                    <label for="cfgInput" class="text-slate-400 font-medium">CFG:</label>
+                    <input type="text" id="cfgInput" value="CFG/008C018W177Y/321" 
+                           class="bg-transparent text-white font-mono focus:outline-none w-44 border-b border-transparent focus:border-sky-400">
+                </div>
+                <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
+                    <label for="rbdInput" class="text-slate-400 font-medium">RBD:</label>
+                    <input type="text" id="rbdInput" value="RBD J/JCDIO W/WZU Y/YBMSHKLQNRTEPAGXV" 
+                           class="bg-transparent text-white font-mono focus:outline-none w-72 border-b border-transparent focus:border-sky-400">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Split-Screen Layout -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6 lg:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full min-h-[calc(100vh-140px)]">
+            
+            <!-- Left Column: CM Data Input -->
+            <section class="flex flex-col bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <!-- Panel Header -->
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="file-text" class="w-5 h-5 text-aviation"></i>
+                        <h2 class="font-semibold text-slate-900">Dữ liệu CM (Input)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btnSample" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-aviation bg-aviation-light hover:bg-blue-100 rounded-lg transition-colors">
+                            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+                            Tải mẫu (VN1824)
+                        </button>
+                        <button id="btnClear" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-lg transition-colors">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            Xóa
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dropzone Upload -->
+                <div class="p-4 pb-0">
+                    <label id="dropZone" for="fileInput" class="flex flex-col sm:flex-row items-center justify-center gap-3 w-full py-3.5 px-4 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50 hover:bg-aviation-light hover:border-aviation cursor-pointer transition-all group">
+                        <div class="p-2 bg-white rounded-lg shadow-sm border border-slate-200 group-hover:border-aviation/30">
+                            <i data-lucide="upload-cloud" class="w-5 h-5 text-aviation"></i>
+                        </div>
+                        <div class="text-center sm:text-left">
+                            <span class="text-sm font-medium text-slate-700 group-hover:text-aviation">Chọn file CM Data (.txt)</span>
+                            <span class="text-xs text-slate-500 block sm:inline sm:ml-1">hoặc kéo thả file vào đây</span>
+                        </div>
+                        <input id="fileInput" type="file" accept=".txt,text/plain" class="hidden" />
+                    </label>
+                </div>
+
+                <!-- Textarea Input -->
+                <div class="flex-1 p-4 flex flex-col">
+                    <textarea id="cmInput" placeholder="Dán nội dung JFE Screen Copy - Plain Text vào đây..." spellcheck="false"
+                        class="flex-1 w-full min-h-[380px] lg:min-h-[450px] p-4 font-mono text-xs leading-relaxed bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-aviation/30 focus:border-aviation resize-none whitespace-pre overflow-x-auto"></textarea>
+                </div>
+
+                <!-- Action Footer -->
+                <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+                    <span id="inputInfo" class="text-xs text-slate-500">Chưa có dữ liệu</span>
+                    <button id="btnConvert" class="inline-flex items-center gap-2 px-5 py-2.5 bg-aviation hover:bg-aviation-dark text-white text-sm font-semibold rounded-xl shadow-sm transition-all active:scale-95">
+                        <span>Chuyển đổi sang PNL</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Column: PNL Output -->
+            <section class="flex flex-col bg-slate-900 rounded-2xl shadow-lg border border-slate-800 overflow-hidden text-slate-100">
+                <!-- Panel Header -->
+                <div class="px-5 py-4 bg-slate-800/80 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="terminal" class="w-5 h-5 text-sky-400"></i>
+                        <h2 class="font-semibold text-white">Kết quả PNL (Output)</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btnCopy" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            Sao chép PNL
+                        </button>
+                        <button id="btnDownload" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-900 bg-sky-400 hover:bg-sky-300 rounded-lg transition-colors font-semibold">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            Tải xuống (.txt)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Stats Bar -->
+                <div id="statsBar" class="px-5 py-3 bg-slate-800/40 border-b border-slate-800 flex flex-wrap items-center gap-3 text-xs">
+                    <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">
+                        <span class="text-slate-400">Chuyến bay:</span>
+                        <span id="statFlight" class="font-mono font-bold text-sky-400">--</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">
+                        <span class="text-slate-400">Ngày:</span>
+                        <span id="statDate" class="font-mono font-semibold text-white">--</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded-md border border-slate-700">
+                        <span class="text-slate-400">Chặng:</span>
+                        <span id="statRoute" class="font-mono font-semibold text-white">--</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-emerald-950/60 px-2.5 py-1 rounded-md border border-emerald-700/50">
+                        <span class="text-emerald-300">Khách hợp lệ:</span>
+                        <span id="statTotal" class="font-mono font-bold text-emerald-400">0</span>
+                    </div>
+                    <div id="statClasses" class="flex flex-wrap items-center gap-1.5">
+                        <!-- Class badges inserted via JS -->
+                    </div>
+                </div>
+
+                <!-- Output Textarea -->
+                <div class="flex-1 p-4 flex flex-col">
+                    <textarea id="pnlOutput" readonly placeholder="Kết quả PNL chuẩn IATA sẽ hiển thị ở đây..." spellcheck="false"
+                        class="dark-scroll flex-1 w-full min-h-[380px] lg:min-h-[450px] p-4 font-mono text-xs leading-relaxed bg-slate-950 text-sky-100 border border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/40 resize-none whitespace-pre overflow-x-auto"></textarea>
+                </div>
+
+                <!-- Output Footer -->
+                <div class="px-5 py-2.5 bg-slate-800/50 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>Định dạng: IATA PNL Standard (Spacing: 2 spaces)</span>
+                    <span id="outputFilterInfo">Đã lọc bỏ: 0 khách (HX / không vé)</span>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-medium bg-slate-900 text-white border border-slate-700">
+        <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMsg">Thông báo</span>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Sample Data (VN1824)
+        const SAMPLE_CM_DATA = `JFE Screen Copy - Plain Text
+
+->Enter Flight
+Flight Information->Customer List Selection->Customer List  
+     VN1824
+     19DEC
+     STD: 12:05
+     Gate: 2
+     Boarding: 11:25
+     Acceptance Open
+
+      PQC
+      SGN Ho Chi Minh City Tan Son Nh (3)
+
+     Selected List: All Customers
+     Number in List: W16 Y188
+
+      Selected Filters: (E-ticket) OR (Frequent Traveller - All) OR (Oncarriage Flight) OR (Special Assistance List) OR (Booking Status=HK)
+
+          Sort By
+Customer          Order
+Ascending        
+
+|    |Customer                    |From |To  |Bkg |Cabin |Class |Seat |Accept    |Ticket              |Frequent Flyer                                |Codeshare |Oncarriage |Oncarriage To |Departure Time |Final Dest |Services | 
+|1   |AKBABA Elif Ms              |PQC  |SGN |HK  |Y     |Q     |22G  |Accepted  |7382425489144 AS N  |                                              |          |           |              |               |SGN        |         | 
+|2   |BARTLETT D. MissChild       |PQC  |SGN |HK  |Y     |B     |17E  |Accepted  |7382419376936 AS N  |Silver VN9078053601 Accrual                   |          |           |              |               |SGN        |         | 
+|3   |CASTIEL David MrStaff       |PQC  |SGN |SA  |Y     |V     |30A  |Accepted  |7382425403872 AS N  |                                              |          |           |              |               |SGN        |         | 
+|4   |CHEN Yu Chen Mrs            |PQC  |SGN |HK  |W     |Z     |2D   |Accepted  |7382420478243 AS Y  |Register VN9070186167 Accrual                 |          |           |              |               |SGN        |         | 
+|5   |GRAW Ralph Harry Mr         |PQC  |SGN |HK  |Y     |T     |4D   |Accepted  |7389414259076 AS N  |                                              |          |VN791      |PER           |15:20          |PER        |WCHR     | 
+|6   |HO Dang Chinh               |PQC  |SGN |HK  |Y     |B     |25D  |Accepted  |7382326668474 AS N  |Titanium - Elite VN9400145056 Accrual         |          |           |              |               |SGN        |         | 
+|7   |HONG A. MstrInfant          |PQC  |SGN |HK  |Y     |S     |148  |Accepted  |7382422149576 AS N  |                                              |          |           |              |               |SGN        |         | 
+|8   |KATTERMANN D. Mrs           |PQC  |SGN |HK  |W     |Z     |1E   |Accepted  |7382419846070 AS Y  |                                              |          |VN1346     |CXR           |15:55          |CXR        |         | 
+|9   |LUU Ho Xuan Thanh Mrs       |PQC  |SGN |HX  |Y     |B     |     |          |                    |                                              |          |           |              |               |SGN        |         | 
+|10  |MACKAY Cassia RuruInfant    |PQC  |SGN |HK  |Y     |N     |167  |Accepted  |7382425442829 AS N  |                                              |          |           |              |               |SGN        |         | 
+|11  |MAEDA Yoko Mrs              |PQC  |SGN |HK  |W     |W     |3A   |Accepted  |7382425021048 AS N  |                                              |          |           |              |               |SGN        |         | 
+|12  |MAHESHWARI A. Mr            |PQC  |SGN |HK  |W     |W     |3D   |Accepted  |7383940018584 AS N  |                                              |          |VN977      |DEL           |18:25          |DEL        |         | 
+|13  |NGUYEN Chi Tan Mr           |PQC  |SGN |HK  |Y     |B     |19A  |Accepted  |7382424696839 AS N  |Elite SKEBS641780143 Accrual                  |          |VN134      |DAD           |15:15          |DAD        |         | 
+|14  |NGUYEN Gard MstrChild       |PQC  |SGN |HK  |Y     |B     |18B  |Accepted  |7382424696840 AS N  |SKEBB736084914 Accrual                        |          |VN134      |DAD           |15:15          |DAD        |         | 
+|15  |NGUYEN Thio Hoa Mrs         |PQC  |SGN |HK  |Y     |B     |18A  |Accepted  |7382424696841 AS N  |Elite Plus SKEBG614950988 Accrual             |          |VN134      |DAD           |15:15          |DAD        |         | 
+|16  |NING Chooi Seong Ms         |PQC  |SGN |HK  |Y     |B     |5D   |Accepted  |7382326781196 AS N  |Gold - Elite VN9502469346 Accrual             |          |           |              |               |SGN        |         | 
+|17  |PURI SaishaChild            |PQC  |SGN |HK  |Y     |L     |28B  |Accepted  |7385255874522 AS N  |                                              |          |VN977      |DEL           |18:25          |DEL        |         | 
+|18  |SINGH Anurag Mr             |PQC  |SGN |HK  |Y     |X     |15C  |Accepted  |0572359371636 AS N  |AF5370529845 Accrual, AF5370529845 Redemption |          |           |              |               |SGN        |         | 
+|19  |SUZUKI Kozo Mr              |PQC  |SGN |HK  |W     |W     |3B   |Accepted  |7382425021049 AS N  |Titanium - Elite VN9701388033 Accrual         |          |           |              |               |SGN        |         | 
+|20  |TORRO Danilo Loayza Mr      |PQC  |SGN |HK  |Y     |B     |16C  |Accepted  |7383954825247 AS N  |DL9872916011 Accrual                          |          |VN813      |SAI           |16:40          |SAI        |         | 
+|21  |VU Huu Loi Mr               |PQC  |SGN |HK  |W     |Q     |1C   |Accepted  |7382425488953 AS N  |Platinum - Elite Plus VN94132680 Accrual      |          |           |              |               |SGN        |         | 
+|22  |ZOABI Nahdat Ms             |PQC  |SGN |HX  |Y     |Y     |038  |          |                    |                                              |          |           |              |               |SGN        |         | 
+[End of Screen]`;
+
+        // DOM Elements
+        const fileInput = document.getElementById('fileInput');
+        const dropZone = document.getElementById('dropZone');
+        const cmInput = document.getElementById('cmInput');
+        const pnlOutput = document.getElementById('pnlOutput');
+        const cfgInput = document.getElementById('cfgInput');
+        const rbdInput = document.getElementById('rbdInput');
+        const btnSample = document.getElementById('btnSample');
+        const btnClear = document.getElementById('btnClear');
+        const btnConvert = document.getElementById('btnConvert');
+        const btnCopy = document.getElementById('btnCopy');
+        const btnDownload = document.getElementById('btnDownload');
+        const inputInfo = document.getElementById('inputInfo');
+        const outputFilterInfo = document.getElementById('outputFilterInfo');
+
+        const statFlight = document.getElementById('statFlight');
+        const statDate = document.getElementById('statDate');
+        const statRoute = document.getElementById('statRoute');
+        const statTotal = document.getElementById('statTotal');
+        const statClasses = document.getElementById('statClasses');
+
+        // Store latest flight metadata for filename
+        let currentMeta = { flight: 'VN', date: 'DATE', from: 'DEP' };
+
+        // Toast Helper
+        let toastTimer;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            toastMsg.textContent = message;
+            toastIcon.setAttribute('data-lucide', isError ? 'alert-circle' : 'check-circle');
+            toastIcon.className = isError ? 'w-4 h-4 text-rose-400' : 'w-4 h-4 text-emerald-400';
+            lucide.createIcons();
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // File Reading Helper
+        function handleFile(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                cmInput.value = e.target.result;
+                inputInfo.textContent = `Đã tải: ${file.name} (${Math.round(file.size / 1024)} KB)`;
+                convertCMToPNL();
+                showToast(`Đã tải file "${file.name}" và chuyển đổi thành công!`);
+            };
+            reader.readAsText(file);
+        }
+
+        // File Input & Drag/Drop Events
+        fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+        ['dragenter', 'dragover'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('drag-active');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('drag-active');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            if (dt.files && dt.files.length > 0) {
+                handleFile(dt.files[0]);
+            }
+        });
+
+        // Parse RBD Order from RBD Header Line
+        function getRbdOrder(rbdLine) {
+            // Example: "RBD J/JCDIO W/WZU Y/YBMSHKLQNRTEPAGXV"
+            const matches = rbdLine.match(/[A-Z]\/([A-Z]+)/g) || [];
+            let order = [];
+            matches.forEach(group => {
+                const classes = group.split('/')[1];
+                for (let ch of classes) {
+                    if (!order.includes(ch)) order.push(ch);
+                }
+            });
+            return order.length > 0 ? order : 'JCDIO WZU YBMSHKLQNRTEPAGXV'.replace(/\s/g, '').split('');
+        }
+
+        // Format Passenger Name
+        function parsePassengerName(rawName) {
+            let name = rawName.trim();
+            let isChild = false;
+            let isInfant = false;
+
+            if (/Child$/i.test(name)) {
+                isChild = true;
+                name = name.replace(/Child$/i, '').trim();
+            } else if (/Infant$/i.test(name)) {
+                isInfant = true;
+                name = name.replace(/Infant$/i, '').trim();
+            } else if (/Staff$/i.test(name)) {
+                name = name.replace(/Staff$/i, '').trim();
+            }
+
+            // Convert to uppercase and remove periods
+            name = name.toUpperCase().replace(/\./g, '').replace(/\s+/g, ' ').trim();
+
+            // Replace first space after surname with /
+            const firstSpaceIdx = name.indexOf(' ');
+            let pnlName = name;
+            let surname = name;
+            let firstName = '';
+
+            if (firstSpaceIdx !== -1) {
+                surname = name.substring(0, firstSpaceIdx);
+                firstName = name.substring(firstSpaceIdx + 1);
+                pnlName = `${surname}/${firstName}`;
+            }
+
+            // For infant format: remove titles like MSTR, MISS if needed or keep exact compact name
+            let infantNamePart = firstName.replace(/\b(MSTR|MISS|MR|MS|MRS)\b/g, '').replace(/\s+/g, '').trim();
+            if (!infantNamePart) infantNamePart = firstName.replace(/\s+/g, '');
+
+            return {
+                pnlName,
+                surname,
+                infantName: `${surname}/${infantNamePart}`,
+                isChild,
+                isInfant
+            };
+        }
+
+        // Parse Frequent Flyer (.R/FQTV)
+        function parseFQTV(rawFqtv) {
+            if (!rawFqtv || !rawFqtv.trim()) return '';
+            // Take first entry before comma if multiple
+            const firstPart = rawFqtv.split(',')[0].trim();
+
+            // Check VN Tiers
+            let tierSuffix = '';
+            if (/Titanium/i.test(firstPart)) tierSuffix = ' TTN/TI';
+            else if (/Platinum/i.test(firstPart)) tierSuffix = ' PLA/PL';
+            else if (/Gold/i.test(firstPart)) tierSuffix = ' GLD/GO';
+            else if (/Silver/i.test(firstPart)) tierSuffix = ' SVL/SI';
+            else if (/Register/i.test(firstPart)) tierSuffix = ' REG/RE';
+
+            // Extract carrier & number
+            const skMatch = firstPart.match(/SKEB([SBG])(\d+)/i);
+            if (skMatch) {
+                return `.R/FQTV B${skMatch[1].toUpperCase()} ${skMatch[2]}`;
+            }
+
+            const stdMatch = firstPart.match(/\b([A-Z0-9]{2})(\d{5,})\b/i);
+            if (stdMatch) {
+                const carrier = stdMatch[1].toUpperCase();
+                const number = stdMatch[2];
+                return `.R/FQTV ${carrier} ${number}${carrier === 'VN' ? tierSuffix : ''}`;
+            }
+
+            return '';
+        }
+
+        // Core Conversion Logic
+        function convertCMToPNL() {
+            const rawText = cmInput.value;
+            if (!rawText.trim()) {
+                showToast('Vui lòng nhập hoặc tải lên dữ liệu CM Data!', true);
+                return;
+            }
+
+            try {
+                // 1. Extract Header Info
+                const flightMatch = rawText.match(/\b([A-Z]{2}\d{2,4})\b/);
+                const dateMatch = rawText.match(/\b(\d{2}[A-Z]{3})\b/);
+                const flight = flightMatch ? flightMatch[1] : 'VN0000';
+                const date = dateMatch ? dateMatch[1] : '01JAN';
+
+                // Parse rows starting with | and a numeric index
+                const lines = rawText.split(/\r?\n/);
+                const passengers = [];
+                let filteredCount = 0;
+                let defaultFrom = 'PQC';
+                let defaultTo = 'SGN';
+
+                for (let line of lines) {
+                    const trimmed = line.trim();
+                    if (!trimmed.startsWith('|')) continue;
+
+                    const cols = trimmed.split('|').slice(1, -1).map(c => c.trim());
+                    if (cols.length < 10) continue;
+
+                    const indexStr = cols[0];
+                    if (!/^\d+$/.test(indexStr)) continue; // Skip header row
+
+                    const [
+                        , customer, from, to, bkg, cabin, cls, seat,
+                        accept, ticketRaw, fqtvRaw, codeshare, oncarriage,
+                        oncarriageTo, depTime, finalDest, services
+                    ] = cols;
+
+                    if (from && !defaultFrom) defaultFrom = from;
+                    if (from && passengers.length === 0) defaultFrom = from;
+                    if (to && passengers.length === 0) defaultTo = to;
+
+                    // Filter: skip HX or empty ticket
+                    const ticketMatch = (ticketRaw || '').match(/\b(\d{13})\b/);
+                    if ((bkg || '').toUpperCase() === 'HX' || !ticketMatch) {
+                        filteredCount++;
+                        continue;
+                    }
+
+                    const ticketNo = ticketMatch[1];
+                    const nameObj = parsePassengerName(customer || '');
+                    const hasOncarriage = Boolean(oncarriage && oncarriage.trim());
+                    const suffix = hasOncarriage ? '3' : '2';
+
+                    // Build PNL elements
+                    const parts = [`1${nameObj.pnlName}`];
+
+                    // Ticket
+                    parts.push(`.R/TKNE HK1 ${ticketNo}/${suffix}`);
+
+                    // Services (e.g., WCHR)
+                    if (services && services.trim()) {
+                        const srvCodes = services.trim().toUpperCase().split(/\s+/);
+                        srvCodes.forEach(srv => {
+                            parts.push(`.R/${srv} HK1`);
+                        });
+                    }
+
+                    // Seat (must contain at least one letter, e.g., 3A, 22G)
+                    if (seat && /[A-Za-z]/.test(seat.trim())) {
+                        parts.push(`.R/RQST HK1 ${seat.trim().toUpperCase()}`);
+                    }
+
+                    // Child
+                    if (nameObj.isChild) {
+                        parts.push(`.R/CHLD HK1 CHD`);
+                    }
+
+                    // Infant
+                    if (nameObj.isInfant) {
+                        parts.push(`.R/INFT HK1 ${date}26 ${nameObj.infantName}`);
+                    }
+
+                    // FQTV
+                    const fqtvStr = parseFQTV(fqtvRaw);
+                    if (fqtvStr) {
+                        parts.push(fqtvStr);
+                    }
+
+                    // Oncarriage (.O/)
+                    if (hasOncarriage) {
+                        const onFlight = oncarriage.trim().toUpperCase();
+                        const onTo = (oncarriageTo || finalDest || '').trim().toUpperCase();
+                        const cleanDepTime = (depTime || '').replace(':', '').trim();
+                        parts.push(`.O/${onFlight}M03${to.toUpperCase()}${onTo}${cleanDepTime}HK`);
+                    }
+
+                    passengers.push({
+                        cls: (cls || 'Y').toUpperCase(),
+                        cabin: (cabin || 'Y').toUpperCase(),
+                        to: (to || defaultTo).toUpperCase(),
+                        sortKey: nameObj.pnlName,
+                        line: parts.join('  ')
+                    });
+                }
+
+                // Store meta
+                currentMeta = { flight, date, from: defaultFrom };
+
+                // Group by Class using RBD order
+                const rbdOrder = getRbdOrder(rbdInput.value);
+                const grouped = {};
+                passengers.forEach(p => {
+                    if (!grouped[p.cls]) grouped[p.cls] = [];
+                    grouped[p.cls].push(p);
+                });
+
+                // Build PNL Output
+                const cfgLine = cfgInput.value.trim() || 'CFG/008C018W177Y/321';
+                const rbdLine = rbdInput.value.trim() || 'RBD J/JCDIO W/WZU Y/YBMSHKLQNRTEPAGXV';
+
+                const outputLines = [
+                    'PNL',
+                    `${flight}/${date} ${defaultFrom}`,
+                    cfgLine,
+                    rbdLine
+                ];
+
+                // Order classes by RBD + any remaining classes
+                const allClasses = [
+                    ...rbdOrder.filter(c => grouped[c]),
+                    ...Object.keys(grouped).filter(c => !rbdOrder.includes(c))
+                ];
+
+                // Count by Cabin for Stats Bar
+                const cabinCounts = {};
+                passengers.forEach(p => {
+                    cabinCounts[p.cabin] = (cabinCounts[p.cabin] || 0) + 1;
+                });
+
+                allClasses.forEach(cls => {
+                    const list = grouped[cls];
+                    list.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+                    const countStr = String(list.length).padStart(2, '0');
+                    const dest = list[0].to || defaultTo;
+                    outputLines.push(`-${dest}${countStr}${cls}`);
+                    list.forEach(p => outputLines.push(p.line));
+                });
+
+                pnlOutput.value = outputLines.join('\n');
+
+                // Update Stats Bar
+                statFlight.textContent = flight;
+                statDate.textContent = date;
+                statRoute.textContent = `${defaultFrom}-${defaultTo}`;
+                statTotal.textContent = passengers.length;
+                outputFilterInfo.textContent = `Đã lọc bỏ: ${filteredCount} khách (HX / không có số vé)`;
+
+                statClasses.innerHTML = '';
+                Object.keys(cabinCounts).sort().forEach(cab => {
+                    const badge = document.createElement('span');
+                    badge.className = 'bg-slate-800 border border-slate-700 px-2 py-1 rounded-md text-slate-300 font-mono';
+                    badge.innerHTML = `${cab}: <strong class="text-white">${cabinCounts[cab]}</strong>`;
+                    statClasses.appendChild(badge);
+                });
+
+            } catch (err) {
+                console.error(err);
+                showToast('Có lỗi xảy ra khi phân tích dữ liệu CM!', true);
+            }
+        }
+
+        // Button Actions
+        btnSample.addEventListener('click', () => {
+            cmInput.value = SAMPLE_CM_DATA;
+            inputInfo.textContent = 'Đang sử dụng dữ liệu mẫu VN1824 (19DEC)';
+            convertCMToPNL();
+            showToast('Đã tải dữ liệu mẫu VN1824!');
+        });
+
+        btnClear.addEventListener('click', () => {
+            cmInput.value = '';
+            pnlOutput.value = '';
+            fileInput.value = '';
+            inputInfo.textContent = 'Chưa có dữ liệu';
+            outputFilterInfo.textContent = 'Đã lọc bỏ: 0 khách (HX / không vé)';
+            statFlight.textContent = '--';
+            statDate.textContent = '--';
+            statRoute.textContent = '--';
+            statTotal.textContent = '0';
+            statClasses.innerHTML = '';
+            showToast('Đã xóa dữ liệu!');
+        });
+
+        btnConvert.addEventListener('click', () => {
+            convertCMToPNL();
+            if (pnlOutput.value) showToast('Đã chuyển đổi sang PNL thành công!');
+        });
+
+        // Re-convert when CFG/RBD edited
+        cfgInput.addEventListener('change', () => { if (cmInput.value.trim()) convertCMToPNL(); });
+        rbdInput.addEventListener('change', () => { if (cmInput.value.trim()) convertCMToPNL(); });
+
+        btnCopy.addEventListener('click', () => {
+            if (!pnlOutput.value.trim()) {
+                showToast('Không có dữ liệu PNL để sao chép!', true);
+                return;
+            }
+            pnlOutput.select();
+            document.execCommand('copy');
+            showToast('Đã sao chép kết quả PNL vào bộ nhớ tạm!');
+        });
+
+        btnDownload.addEventListener('click', () => {
+            if (!pnlOutput.value.trim()) {
+                showToast('Không có dữ liệu PNL để tải xuống!', true);
+                return;
+            }
+            const fileName = `PNL ${currentMeta.flight} ${currentMeta.date} ${currentMeta.from}.txt`;
+            const blob = new Blob([pnlOutput.value], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Đã tải xuống "${fileName}"!`);
+        });
+
+        // Load sample initially for instant preview
+        window.addEventListener('DOMContentLoaded', () => {
+            cmInput.value = SAMPLE_CM_DATA;
+            inputInfo.textContent = 'Dữ liệu mẫu VN1824 (19DEC)';
+            convertCMToPNL();
+        });
+    </script>
+</body>
+</html>
