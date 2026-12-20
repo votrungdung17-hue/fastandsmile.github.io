@@ -1784,6 +1784,67 @@ function addEquipmentItem() {
   });
 })();
 </script>
+<input type="file" id="wbFileInput" style="display:none;" onchange="handleWBFileSelected(this)">
+
+<script>
+let currentWBUploadFlightId = null;
+let currentWBUploadFlightNo = "";
+
+function triggerUploadWB(flightId, flightNo) {
+  currentWBUploadFlightId = flightId;
+  currentWBUploadFlightNo = flightNo || "FLIGHT";
+  const input = document.getElementById("wbFileInput");
+  input.value = "";
+  input.click();
+}
+
+function handleWBFileSelected(input) {
+  const file = input.files[0];
+  if (!file || !currentWBUploadFlightId) return;
+
+  // Giới hạn dung lượng nhẹ để Apps Script xử lý ổn định (VD: 10MB)
+  if (file.size > 10 * 1024 * 1024) {
+    alert("File quá lớn (tối đa 10MB).");
+    return;
+  }
+
+  const loading = document.getElementById("loadingOverlay");
+  if (loading) loading.style.display = "flex";
+
+  const reader = new FileReader();
+  reader.onload = async function (e) {
+    try {
+      const base64Data = e.target.result.split(",")[1];
+      const payload = {
+        action: "uploadIrregFile",
+        flightId: currentWBUploadFlightId,
+        fileName: `${currentWBUploadFlightNo}_${file.name}`,
+        mimeType: file.type,
+        base64Data: base64Data
+      };
+
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+
+      if (json.status === "success") {
+        alert("✅ Đã đính kèm file lên Google Drive thành công!");
+        if (typeof loadData === "function") loadData();
+      } else {
+        alert("❌ Lỗi upload: " + (json.message || "Không xác định"));
+      }
+    } catch (err) {
+      alert("❌ Lỗi kết nối: " + err.message);
+    } finally {
+      if (loading) loading.style.display = "none";
+    }
+  };
+  reader.readAsDataURL(file);
+}
+</script>
 
 </body>
 
@@ -3699,7 +3760,7 @@ function loadData(){
       let html = "<tr>";
       html += "<th>DATE</th><th>A/C REG</th><th>ARR FLIGHT</th><th>FROM</th><th>STA</th><th>ETA</th><th>LANDING</th><th>ATA</th>";
       html += "<th>DEP FLIGHT</th><th>TO</th><th>STD</th><th>ETD</th><th>ATD</th><th>FHT</th><th>PUSHBACK</th><th>TAKEOFF</th>";
-      html += "<th>GT</th><th>DELAY TIME</th><th>CODE1</th><th>TIME1</th><th>CODE2</th><th>TIME2</th><th>CODE3</th><th>TIME3</th><th>COOR</th><th>W&B</th>";
+      html += "<th>GT</th><th>DELAY TIME</th><th>CODE1</th><th>TIME1</th><th>CODE2</th><th>TIME2</th><th>CODE3</th><th>TIME3</th><th>COOR</th><th>ATTFILE</th>";
       html += "<th>CONFIG</th><th>LOTUS</th><th>MOPLUS</th></tr>";
 
       data.slice(1).forEach(row=>{
@@ -3757,7 +3818,18 @@ html += `<td>${delay}</td>`;
 	html += `<td>${(row[56]||"").toUpperCase()}</td>`; // Delay CODE3
 	html += `<td>${(row[57]||"").toUpperCase()}</td>`; // Delay TIME3
         html += `<td>${(row[23]||"").toUpperCase()}</td>`;  // COOR
-        html += `<td>${(row[24]||"").toUpperCase()}</td>`;  // W&B
+        const wbVal = String(row[24] || "").trim();
+const isFileUrl = wbVal.startsWith("http");
+html += `
+  <td onclick="event.stopPropagation()" style="white-space:nowrap;">
+    ${isFileUrl
+      ? `<a href="${wbVal}" target="_blank" title="Xem file bất thường" style="text-decoration:none;font-size:16px;">📎</a>
+         <button type="button" title="Tải file khác" onclick="triggerUploadWB('${row[0]}', '${(row[9]||row[3]||"FLIGHT")}')" style="border:none;background:none;cursor:pointer;font-size:12px;padding:0 2px;">🔄</button>`
+      : `<button type="button" title="Đính kèm file bất thường" onclick="triggerUploadWB('${row[0]}', '${(row[9]||row[3]||"FLIGHT")}')" style="border:none;background:none;cursor:pointer;font-size:16px;opacity:0.45;">📎</button>`
+    }
+  </td>
+`;
+
         html += `<td>${row[25] || ""}</td>`; // CONFIG
 html += `<td class="${row[26] === true || row[26] === "TRUE" ? "tick-green" : "tick-red"}">
   ${row[26] === true || row[26] === "TRUE" ? "✔" : "✖"}
