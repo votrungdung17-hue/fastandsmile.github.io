@@ -136,6 +136,73 @@
   overflow-y: auto !important;
   max-height: calc(85vh - 60px) !important;
 }
+.att-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  z-index: 100001;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+}
+.att-modal-box {
+  background: #fff;
+  width: 100%;
+  max-width: 620px;
+  max-height: 85vh;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+  font-family: Arial, sans-serif;
+}
+.att-modal-header {
+  background: #0b4f6c;
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.att-modal-body {
+  padding: 16px;
+  overflow-y: auto;
+  font-size: 13px;
+}
+.att-file-list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.att-file-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+.att-file-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.att-btn-dl {
+  background: #0284c7;
+  color: #fff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+  text-decoration: none;
+}
 /* Styling cho nút con mắt nhỏ */
 .btn-eye {
   background: transparent;
@@ -309,7 +376,36 @@
 .shift-p { background-color: #ffeeba !important; color: #856404 !important; } /* Ca P - Cam/Vàng nhạt */
 .shift-t { background-color: #f8d7da !important; color: #721c24 !important; } /* Ca T - Hồng nhạt */
 .shift-r { background-color: #ffffff; color: #000000; }                      /* Ca R1, R2 - Chữ đen nền trắng */
+<!-- Input chọn NHIỀU file cùng lúc -->
+<input type="file" id="multiFlightFilesInput" multiple style="display:none;" onchange="handleMultiFilesSelected(this)">
 
+<!-- POPUP QUẢN LÝ & ĐÍNH KÈM NHIỀU TỆP -->
+<div id="flightAttachmentsModal" class="att-modal" onclick="if(event.target===this) closeAttachmentsModal()">
+  <div class="att-modal-box">
+    <div class="att-modal-header">
+      <strong id="attModalTitle">📎 TỆP ĐÍNH KÈM CHUYẾN BAY</strong>
+      <button type="button" onclick="closeAttachmentsModal()" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1;">&times;</button>
+    </div>
+
+    <div class="att-modal-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <div><b>Flight ID:</b> <span id="attFlightIdLabel">---</span></div>
+          <div><b>Số hiệu:</b> <span id="attFlightNoLabel">---</span></div>
+        </div>
+        <button type="button" onclick="triggerSelectMultiFiles()" style="background:#16a34a;color:#fff;border:none;padding:8px 14px;border-radius:6px;font-weight:bold;cursor:pointer;">
+          ➕ Chọn nhiều tệp để đính kèm
+        </button>
+      </div>
+
+      <div id="attUploadStatus" style="margin-top:8px; font-size:12px; color:#475569;"></div>
+
+      <div id="attFileListContainer" class="att-file-list">
+        <div style="color:#64748b;">Đang tải danh sách tệp...</div>
+      </div>
+    </div>
+  </div>
+</div>
 /* Input chỉnh sửa trực tiếp trong bảng roster */
 .roster-input {
   width: 100%;
@@ -1787,64 +1883,311 @@ function addEquipmentItem() {
 <input type="file" id="wbFileInput" style="display:none;" onchange="handleWBFileSelected(this)">
 
 <script>
-let currentWBUploadFlightId = null;
-let currentWBUploadFlightNo = "";
+let currentAttFlightId = null;
+let currentAttFlightNo = "";
+let currentAttFiles = [];
 
-function triggerUploadWB(flightId, flightNo) {
-  currentWBUploadFlightId = flightId;
-  currentWBUploadFlightNo = flightNo || "FLIGHT";
-  const input = document.getElementById("wbFileInput");
+// Parse dữ liệu cột ATTFILE: hỗ trợ cả 1 URL cũ lẫn mảng JSON nhiều file [{name, url, id, downloadUrl}]
+function parseFlightAttachments(rawVal) {
+  const s = String(rawVal || "").trim();
+  if (!s) return [];
+
+  if (s.startsWith("[")) {
+    try {
+      const arr = JSON.parse(s);
+      if (Array.isArray(arr)) {
+        return arr.map((f, idx) => ({
+          id: f.id || "",
+          name: f.name || `File_${idx + 1}`,
+          url: f.url || "",
+          downloadUrl: f.downloadUrl || (f.id ? `https://drive.google.com/uc?export=download&id=${f.id}` : f.url)
+        })).filter(f => f.url || f.id);
+      }
+    } catch (_) {}
+  }
+
+  if (s.startsWith("http")) {
+    return [{
+      id: "",
+      name: "Tệp đính kèm",
+      url: s,
+      downloadUrl: s
+    }];
+  }
+
+  return [];
+}
+
+// Tự tạo Popup nếu chưa có trên trang
+function ensureAttachmentsPopupDOM() {
+  let popup = document.getElementById("autoFlightAttPopup");
+  if (popup) return popup;
+
+  popup = document.createElement("div");
+  popup.id = "autoFlightAttPopup";
+  popup.style.cssText =
+    "display:none;position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:100002;justify-content:center;align-items:center;padding:16px;";
+
+  popup.innerHTML = `
+    <div style="background:#fff;width:100%;max-width:580px;max-height:82vh;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.28);font-family:Arial,sans-serif;">
+      <div style="background:#0b4f6c;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;">
+        <strong id="autoAttTitle">📎 TỆP ĐÍNH KÈM</strong>
+        <button type="button" id="autoAttCloseBtn" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1;">&times;</button>
+      </div>
+      <div style="padding:14px 16px;overflow-y:auto;font-size:13px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <div><b>Flight ID:</b> <span id="autoAttFlightId">---</span></div>
+            <div><b>Chuyến bay:</b> <span id="autoAttFlightNo">---</span></div>
+          </div>
+          <button type="button" id="autoAttUploadBtn" style="background:#16a34a;color:#fff;border:none;padding:7px 12px;border-radius:6px;font-weight:bold;cursor:pointer;">
+            ➕ Upload thêm tệp
+          </button>
+        </div>
+        <div id="attUploadStatus" style="margin-bottom:8px;font-size:12px;color:#475569;"></div>
+        <div id="autoAttList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+  `;
+
+  popup.addEventListener("click", (e) => {
+    if (e.target === popup) popup.style.display = "none";
+  });
+  popup.querySelector("#autoAttCloseBtn").addEventListener("click", () => {
+    popup.style.display = "none";
+  });
+  popup.querySelector("#autoAttUploadBtn").addEventListener("click", () => {
+    triggerSelectMultiFiles();
+  });
+
+  document.body.appendChild(popup);
+  return popup;
+}
+
+// Bấm nút 📎 trên dòng chuyến bay -> Mở Popup danh sách để xem/tải về hoặc upload thêm
+function openAttachmentsPopup(flightId, flightNo, rawAttValue) {
+  currentAttFlightId = flightId;
+  currentAttFlightNo = flightNo || "FLIGHT";
+  currentAttFiles = parseFlightAttachments(rawAttValue);
+
+  const popup = ensureAttachmentsPopupDOM();
+  document.getElementById("autoAttTitle").innerText = `📎 TỆP ĐÍNH KÈM - ${currentAttFlightNo}`;
+  document.getElementById("autoAttFlightId").innerText = currentAttFlightId;
+  document.getElementById("autoAttFlightNo").innerText = currentAttFlightNo;
+  document.getElementById("attUploadStatus").innerText = "";
+
+  renderAttachmentsList();
+  popup.style.display = "flex";
+}
+
+function closeAttachmentsModal() {
+  const popup = document.getElementById("autoFlightAttPopup");
+  if (popup) popup.style.display = "none";
+}
+
+function triggerSelectMultiFiles() {
+  let input = document.getElementById("multiFlightFilesInput");
+  if (!input) {
+    input = document.createElement("input");
+    input.type = "file";
+    input.id = "multiFlightFilesInput";
+    input.multiple = true;
+    input.style.display = "none";
+    input.onchange = function () {
+      handleMultiFilesSelected(this);
+    };
+    document.body.appendChild(input);
+  }
   input.value = "";
   input.click();
 }
 
-function handleWBFileSelected(input) {
-  const file = input.files[0];
-  if (!file || !currentWBUploadFlightId) return;
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parts = String(reader.result || "").split(",");
+      resolve(parts[1] || "");
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
 
-  // Giới hạn dung lượng nhẹ để Apps Script xử lý ổn định (VD: 10MB)
-  if (file.size > 10 * 1024 * 1024) {
-    alert("File quá lớn (tối đa 10MB).");
-    return;
+// Đính kèm nhiều tệp cùng lúc
+async function handleMultiFilesSelected(input) {
+  const files = Array.from(input.files || []);
+  if (!files.length || !currentAttFlightId) return;
+
+  const maxSize = 10 * 1024 * 1024; // 10MB mỗi file
+  for (const f of files) {
+    if (f.size > maxSize) {
+      alert(`File "${f.name}" vượt quá 10MB.`);
+      return;
+    }
   }
 
   const loading = document.getElementById("loadingOverlay");
+  const statusEl = document.getElementById("attUploadStatus");
   if (loading) loading.style.display = "flex";
+  if (statusEl) statusEl.innerText = `⏳ Đang tải lên ${files.length} tệp...`;
 
-  const reader = new FileReader();
-  reader.onload = async function (e) {
-    try {
-      const base64Data = e.target.result.split(",")[1];
-      const payload = {
-        action: "uploadIrregFile",
-        flightId: currentWBUploadFlightId,
-        fileName: `${currentWBUploadFlightNo}_${file.name}`,
-        mimeType: file.type,
+  try {
+    const encodedFiles = [];
+    for (const file of files) {
+      const base64Data = await fileToBase64(file);
+      encodedFiles.push({
+        fileName: `${currentAttFlightNo}_${file.name}`,
+        mimeType: file.type || "application/octet-stream",
         base64Data: base64Data
-      };
-
-      const res = await fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
       });
-      const json = await res.json();
-
-      if (json.status === "success") {
-        alert("✅ Đã đính kèm file lên Google Drive thành công!");
-        if (typeof loadData === "function") loadData();
-      } else {
-        alert("❌ Lỗi upload: " + (json.message || "Không xác định"));
-      }
-    } catch (err) {
-      alert("❌ Lỗi kết nối: " + err.message);
-    } finally {
-      if (loading) loading.style.display = "none";
     }
-  };
-  reader.readAsDataURL(file);
+
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "uploadMultipleFlightFiles",
+        flightId: currentAttFlightId,
+        files: encodedFiles
+      })
+    });
+
+    const json = await res.json();
+    if (json.status === "success") {
+      if (Array.isArray(json.files)) {
+        currentAttFiles = json.files;
+      }
+      renderAttachmentsList();
+      if (statusEl) statusEl.innerText = `✅ Đã đính kèm thành công ${encodedFiles.length} tệp!`;
+      if (typeof loadData === "function") loadData();
+    } else {
+      alert("❌ Lỗi upload nhiều file: " + (json.message || "Không xác định"));
+    }
+  } catch (err) {
+    alert("❌ Lỗi kết nối: " + err.message);
+  } finally {
+    if (loading) loading.style.display = "none";
+  }
+}
+
+function renderAttachmentsList() {
+  const listEl = document.getElementById("autoAttList");
+  if (!listEl) return;
+
+  if (!currentAttFiles.length) {
+    listEl.innerHTML = `<div style="color:#64748b;padding:12px;border:1px dashed #cbd5e1;border-radius:6px;text-align:center;">Chưa có tệp nào được đính kèm cho chuyến bay này. Bấm <b>Upload thêm tệp</b> để đính kèm.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = currentAttFiles.map((file, i) => {
+    const safeName = escapeAttHtml(file.name || `File_${i + 1}`);
+    const viewUrl = escapeAttHtml(file.url || file.downloadUrl || "#");
+
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;">
+        <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${safeName}">
+          📄 <b>${safeName}</b>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <a href="${viewUrl}" target="_blank" rel="noopener" style="background:#475569;color:#fff;padding:5px 9px;border-radius:4px;font-size:12px;text-decoration:none;font-weight:bold;">👁 Xem</a>
+          <button type="button" onclick="downloadAttachmentFile(${i})" style="background:#0284c7;color:#fff;border:none;padding:5px 10px;border-radius:4px;font-size:12px;cursor:pointer;font-weight:bold;">⬇ Tải về</button>
+          <button type="button" onclick="deleteAttachmentFile(${i})" style="background:#dc2626;color:#fff;border:none;padding:5px 10px;border-radius:4px;font-size:12px;cursor:pointer;font-weight:bold;">🗑 Xoá</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function deleteAttachmentFile(index) {
+  const file = currentAttFiles[index];
+  if (!file || !currentAttFlightId) return;
+
+  const fileName = file.name || `File_${index + 1}`;
+  if (!confirm(`Xoá tệp "${fileName}" khỏi chuyến bay ${currentAttFlightNo}?`)) return;
+
+  const loading = document.getElementById("loadingOverlay");
+  const statusEl = document.getElementById("attUploadStatus");
+  if (loading) loading.style.display = "flex";
+  if (statusEl) statusEl.innerText = `⏳ Đang xoá tệp "${fileName}"...`;
+
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "deleteFlightAttachmentFile",
+        flightId: currentAttFlightId,
+        fileIndex: index,
+        fileId: file.id || "",
+        fileUrl: file.url || ""
+      })
+    });
+
+    const json = await res.json();
+    if (json.status === "success") {
+      currentAttFiles = Array.isArray(json.files)
+        ? json.files
+        : currentAttFiles.filter((_, idx) => idx !== index);
+
+      renderAttachmentsList();
+      if (statusEl) statusEl.innerText = `✅ Đã xoá tệp "${fileName}".`;
+      if (typeof loadData === "function") loadData();
+    } else {
+      alert("❌ Lỗi xoá tệp: " + (json.message || "Không xác định"));
+      if (statusEl) statusEl.innerText = "";
+    }
+  } catch (err) {
+    alert("❌ Lỗi kết nối khi xoá tệp: " + err.message);
+    if (statusEl) statusEl.innerText = "";
+  } finally {
+    if (loading) loading.style.display = "none";
+  }
+}
+
+
+// Download tệp về máy
+async function downloadAttachmentFile(index) {
+  const file = currentAttFiles[index];
+  if (!file) return;
+
+  const targetUrl = file.downloadUrl || file.url;
+  if (!targetUrl) return;
+
+  try {
+    const res = await fetch(targetUrl);
+    if (!res.ok) throw new Error("Không tải trực tiếp được");
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = blobUrl;
+    a.download = file.name || "attachment";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+  } catch (_) {
+    const a = document.createElement("a");
+    a.href = targetUrl;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.download = file.name || "attachment";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+}
+
+function escapeAttHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 </script>
+
 
 </body>
 
@@ -3818,17 +4161,22 @@ html += `<td>${delay}</td>`;
 	html += `<td>${(row[56]||"").toUpperCase()}</td>`; // Delay CODE3
 	html += `<td>${(row[57]||"").toUpperCase()}</td>`; // Delay TIME3
         html += `<td>${(row[23]||"").toUpperCase()}</td>`;  // COOR
-        const wbVal = String(row[24] || "").trim();
-const isFileUrl = wbVal.startsWith("http");
+        const wbRaw = String(row[24] || "").trim();
+const parsedFiles = parseFlightAttachments(wbRaw);
+const flightLabel = (row[9] || row[3] || "FLIGHT").toString().toUpperCase();
+const encodedRaw = encodeURIComponent(wbRaw);
+
 html += `
   <td onclick="event.stopPropagation()" style="white-space:nowrap;">
-    ${isFileUrl
-      ? `<a href="${wbVal}" target="_blank" title="Xem file bất thường" style="text-decoration:none;font-size:16px;">📎</a>
-         <button type="button" title="Tải file khác" onclick="triggerUploadWB('${row[0]}', '${(row[9]||row[3]||"FLIGHT")}')" style="border:none;background:none;cursor:pointer;font-size:12px;padding:0 2px;">🔄</button>`
-      : `<button type="button" title="Đính kèm file bất thường" onclick="triggerUploadWB('${row[0]}', '${(row[9]||row[3]||"FLIGHT")}')" style="border:none;background:none;cursor:pointer;font-size:16px;opacity:0.45;">📎</button>`
-    }
+    <button type="button"
+      title="Quản lý & tải tệp đính kèm"
+      onclick="openAttachmentsPopup('${row[0]}', '${flightLabel}', decodeURIComponent('${encodedRaw}'))"
+      style="border:1px solid #cbd5e1;background:#fff;border-radius:5px;padding:2px 6px;cursor:pointer;font-size:13px;opacity:${parsedFiles.length ? '1' : '0.55'};">
+      📎 ${parsedFiles.length > 0 ? `(${parsedFiles.length})` : '+'}
+    </button>
   </td>
 `;
+
 
         html += `<td>${row[25] || ""}</td>`; // CONFIG
 html += `<td class="${row[26] === true || row[26] === "TRUE" ? "tick-green" : "tick-red"}">
