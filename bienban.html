@@ -419,14 +419,8 @@
                     <div class="sig-canvas-wrap" id="wrap-sig-1">
                         <canvas id="canvas-sig-1" width="232" height="110"></canvas>
                     </div>
-                    <input type="text" class="sig-name-input" id="name-sig-1" placeholder="Họ và tên..." oninput="saveData()">
                     <div class="sig-actions">
                         <div class="sig-btn-row">
-                            <label class="btn-sm" for="file-sig-1">📤 Tải ảnh lên</label>
-                            <input type="file" id="file-sig-1" class="sig-file-input" accept="image/*" onchange="uploadSignature(1, event)">
-                            <button class="btn-sm" onclick="downloadSignature(1)">📥 Tải về</button>
-                        </div>
-                        <div class="sig-btn-row" style="margin-top: 4px;">
                             <button class="btn-sm" style="width: 100%; color: #dc2626;" onclick="clearSignature(1)">🗑️ XÓA / KÝ LẠI</button>
                         </div>
                         <span id="sig-status-1" style="font-size: 11px; font-weight: bold; color: #10b981; margin-top: 2px;"></span>
@@ -520,7 +514,6 @@
                 person3: document.getElementById('person-3').value,
                 rep3: document.getElementById('rep-3').value,
                 description: document.getElementById('description-input').value,
-                nameSig1: document.getElementById('name-sig-1').value,
                 nameSig2: document.getElementById('name-sig-2').value,
                 nameSig3: document.getElementById('name-sig-3').value,
                 sigDataUrl1: sigDrawn[1] ? sigDataUrl[1] : '',
@@ -554,7 +547,7 @@
 
                 if (parsed.description) document.getElementById('description-input').value = parsed.description;
 
-                if (parsed.nameSig1) document.getElementById('name-sig-1').value = parsed.nameSig1;
+                
                 if (parsed.nameSig2) document.getElementById('name-sig-2').value = parsed.nameSig2;
                 if (parsed.nameSig3) document.getElementById('name-sig-3').value = parsed.nameSig3;
 
@@ -688,17 +681,26 @@
             document.body.removeChild(link);
         }
 
-        function clearSignature(id) {
+            function clearSignature(id) {
             const canvas = document.getElementById(`canvas-sig-${id}`);
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            document.getElementById(`name-sig-${id}`).value = '';
-            document.getElementById(`file-sig-${id}`).value = '';
+
+            const nameEl = document.getElementById(`name-sig-${id}`);
+            if (nameEl) nameEl.value = '';
+
+            const fileEl = document.getElementById(`file-sig-${id}`);
+            if (fileEl) fileEl.value = '';
+
             sigDrawn[id] = false;
             sigDataUrl[id] = '';
-            document.getElementById(`sig-status-${id}`).innerText = "";
+
+            const statusEl = document.getElementById(`sig-status-${id}`);
+            if (statusEl) statusEl.innerText = "";
+
             saveData();
         }
+
 
         function resetForm() {
             if (confirm("LÀM MỚI SẼ XÓA HẾT TOÀN BỘ DỮ LIỆU ĐÃ LƯU. BẠN CÓ CHẮC CHẮN KHÔNG?")) {
@@ -743,9 +745,11 @@
 
             const description = document.getElementById('description-input').value || '';
 
-            const nameSig1 = document.getElementById('name-sig-1').value || '';
-            const nameSig2 = document.getElementById('name-sig-2').value || '';
-            const nameSig3 = document.getElementById('name-sig-3').value || '';
+            
+            const nameSig1 = document.getElementById('name-sig-1')?.value || '';
+            const nameSig2 = document.getElementById('name-sig-2')?.value || '';
+            const nameSig3 = document.getElementById('name-sig-3')?.value || '';
+
 
             let sigImg1 = sigDrawn[1] ? sigDataUrl[1] : '';
             let sigImg2 = sigDrawn[2] ? sigDataUrl[2] : '';
@@ -890,5 +894,119 @@
             loadData();
         };
     </script>
+<script>
+  // CẤU HÌNH LIÊN KẾT ĐẾN FIREBASE CỦA BẠN
+  const VNA_FIREBASE_URL = "https://signature-cc818-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const VNA_NODE_PATH = "bien_ban_vna_pqc";
+  // Link trang ký duyệt điện thoại của bạn trên GitHub Pages
+  const VNA_SIGNER_APP_URL = "https://pfm.io.vn/signature2.html";
+
+  let activeApprovalId = "";
+  let approvalPollTimer = null;
+
+  (function injectSendToLeaderButton() {
+    const sig1Box = document.querySelector("#canvas-sig-1")?.closest(".sig-box");
+    if (!sig1Box) return;
+
+    const actionsEl = sig1Box.querySelector(".sig-actions");
+    const wrapper = document.createElement("div");
+    wrapper.style.marginTop = "6px";
+    wrapper.innerHTML = `
+      <button type="button" class="btn-sm" id="btn-send-vna-sign" onclick="sendBienBanToLeader()"
+        style="width:100%; background:#0056b3; color:#fff; border-color:#0056b3; padding:6px; font-weight:700;">
+        📩 Gửi lãnh đạo ký
+      </button>
+      <div id="vna-sign-workflow-info" style="font-size:10px; color:#374151; margin-top:4px; text-align:left; word-break:break-all;"></div>
+    `;
+    actionsEl.appendChild(wrapper);
+  })();
+
+  async function sendBienBanToLeader() {
+    const infoBox = document.getElementById("vna-sign-workflow-info");
+    const btn = document.getElementById("btn-send-vna-sign");
+
+    if (!activeApprovalId) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      activeApprovalId = `BB-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+    }
+
+    const payload = {
+      id: activeApprovalId,
+      status: "PENDING",
+      createdAt: Date.now(),
+      date: document.getElementById("date-input").value,
+      time: document.getElementById("time-input").value,
+      location: document.getElementById("location-input").value,
+      person1: document.getElementById("person-1").value,
+      rep1: document.getElementById("rep-1").value,
+      person2: document.getElementById("person-2").value,
+      rep2: document.getElementById("rep-2").value,
+      person3: document.getElementById("person-3").value,
+      rep3: document.getElementById("rep-3").value,
+      description: document.getElementById("description-input").value
+    };
+
+    btn.disabled = true;
+    btn.innerText = "⏳ Đang gửi...";
+
+    try {
+      const res = await fetch(`${VNA_FIREBASE_URL}/${VNA_NODE_PATH}/${encodeURIComponent(activeApprovalId)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("Không kết nối được Firebase");
+
+      const signLink = `${VNA_SIGNER_APP_URL}?id=${encodeURIComponent(activeApprovalId)}`;
+      infoBox.innerHTML = `
+        <div><b>Mã:</b> ${activeApprovalId}</div>
+        <div style="color:#d97706; font-weight:700;">⏳ Đang chờ lãnh đạo ký...</div>
+      `;
+
+      startPollingSignature(activeApprovalId);
+    } catch (err) {
+      infoBox.innerHTML = `<span style="color:#dc2626;">Lỗi: ${err.message}</span>`;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "📩 Gửi lại / Cập nhật ND";
+    }
+  }
+
+  function startPollingSignature(bbId) {
+    if (approvalPollTimer) clearInterval(approvalPollTimer);
+
+    approvalPollTimer = setInterval(async () => {
+      try {
+        const res = await fetch(`${VNA_FIREBASE_URL}/${VNA_NODE_PATH}/${encodeURIComponent(bbId)}.json`);
+        const data = await res.json();
+        if (data && data.status === "SIGNED" && data.signatureDataUrl) {
+          clearInterval(approvalPollTimer);
+
+          sigDrawn[1] = true;
+          sigDataUrl[1] = data.signatureDataUrl;
+          loadSignatureToCanvas(1, data.signatureDataUrl);
+
+          // Xóa placeholder ô họ tên để không đè lên dấu
+          
+
+          const statusSpan = document.getElementById("sig-status-1");
+          if (statusSpan) {
+            statusSpan.innerText = `✓ ĐÃ KÝ ĐIỆN TỬ`;
+          }
+
+          const infoBox = document.getElementById("vna-sign-workflow-info");
+          if (infoBox) {
+            infoBox.innerHTML = `<span style="color:#15803d; font-weight:700;">✓ Lãnh đạo đã ký ngày ${data.signedAtText || ""}</span>`;
+          }
+
+          saveData();
+        }
+      } catch (e) {}
+    }, 2000);
+  }
+</script>
+
+
 </body>
 </html>
