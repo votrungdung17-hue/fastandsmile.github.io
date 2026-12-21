@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Phê Duyệt Biên Bản - VNA PQC</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #eef2f7;
+      color: #111827;
+      padding: 14px;
+      padding-bottom: 40px;
+    }
+    .phone-header {
+      background: linear-gradient(135deg, #003b73, #0066b2);
+      color: #fff;
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 59, 115, 0.25);
+    }
+    .phone-header h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.3px; }
+    .phone-header p { font-size: 12px; opacity: 0.88; margin-top: 4px; }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0054a6;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+    .row-item {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-load {
+      background: #0284c7;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .info-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .info-box p { margin-bottom: 6px; }
+    .info-box p:last-child { margin-bottom: 0; }
+    .desc-preview {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      white-space: pre-wrap;
+      color: #1e293b;
+    }
+    .stamp-preview-wrap {
+      display: flex;
+      justify-content: center;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px dashed #94a3b8;
+    }
+    canvas#stampCanvas {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      border-radius: 10px;
+      display: block;
+    }
+    .btn-approve {
+      width: 100%;
+      background: #15803d;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
+    }
+    .btn-approve:active { transform: scale(0.99); }
+    .status-msg {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 20px;
+    }
+    .pending-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pending-item {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .pending-item:hover { border-color: #0284c7; background: #f0f9ff; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .badge-wait { background: #fef3c7; color: #92400e; }
+    .badge-done { background: #dcfce7; color: #166534; }
+  </style>
+</head>
+<body>
+
+  <div class="phone-header">
+    <h1>PHÊ DUYỆT BIÊN BẢN – VNA PQC</h1>
+    <p>Xác nhận ký điện tử theo thời gian thực (Mẫu BM-CNVN-045)</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">1. Mã biên bản cần ký</div>
+    <div class="row-item">
+      <input type="text" id="bbIdInput" placeholder="Nhập mã biên bản (VD: BB-20261221-101246)">
+      <button class="btn-load" onclick="loadBienBan()">Tải</button>
+    </div>
+    <div class="card-title" style="margin-top: 12px;">Biên bản gần đây</div>
+    <div class="pending-list" id="recentList">
+      <div style="font-size:12px; color:#64748b;">Đang tải danh sách...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. Nội dung biên bản bất thường</div>
+    <div class="info-box" id="bbContentBox">
+      <p style="color:#64748b;">Chọn biên bản hoặc nhập mã ở trên để xem chi tiết.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. Xem trước dấu ký điện tử</div>
+    <div class="stamp-preview-wrap">
+      <canvas id="stampCanvas" width="800" height="480"></canvas>
+    </div>
+    <div style="margin-top: 14px;">
+      <button class="btn-approve" id="approveBtn" onclick="confirmSign()">✓ Xác nhận phê duyệt & ký</button>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+  </div>
+
+  <script>
+    // URL Realtime Database của bạn
+    const FIREBASE_DB_URL = "https://signature-cc818-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const NODE_PATH = "bien_ban_vna_pqc";
+
+    let currentBbId = "";
+    let timeInterval = null;
+
+    function getNowVN() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      return {
+        dateStr: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}`,
+        timeStr: `${pad(now.getHours())}:${pad(now.getMinutes())}`
+      };
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawLotusIcon(ctx, cx, cy) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1.05, 1.05);
+
+      // Cánh chính giữa
+      ctx.fillStyle = "#e5a918";
+      ctx.beginPath();
+      ctx.moveTo(0, -32);
+      ctx.quadraticCurveTo(13, -11, 0, 11);
+      ctx.quadraticCurveTo(-13, -11, 0, -32);
+      ctx.fill();
+
+      // Cánh bên trong
+      [-1, 1].forEach(dir => {
+        ctx.fillStyle = "#f2be29";
+        ctx.beginPath();
+        ctx.moveTo(0, 9);
+        ctx.quadraticCurveTo(dir * 25, -22, dir * 23, 5);
+        ctx.quadraticCurveTo(dir * 13, 13, 0, 11);
+        ctx.fill();
+      });
+
+      // Cánh bên ngoài
+      [-1, 1].forEach(dir => {
+        ctx.fillStyle = "#d99b12";
+        ctx.beginPath();
+        ctx.moveTo(0, 11);
+        ctx.quadraticCurveTo(dir * 40, -9, dir * 35, 12);
+        ctx.quadraticCurveTo(dir * 17, 17, 0, 12);
+        ctx.fill();
+      });
+
+      ctx.restore();
+    }
+
+    // Vẽ đúng y hệt mẫu gốc của bạn
+    function drawExactStamp() {
+      const canvas = document.getElementById("stampCanvas");
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      const nowObj = getNowVN();
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Nền trắng viền ngoài
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      // Bo khung thẻ xanh nhạt chuẩn mẫu
+      const pad = 24;
+      roundRect(ctx, pad, pad, w - pad * 2, h - pad * 2, 24);
+      ctx.fillStyle = "#f1f8f1";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#c6e1c4";
+      ctx.stroke();
+
+      // Dấu tích xanh nhạt mờ chính giữa
+      ctx.save();
+      ctx.translate(w * 0.51, h * 0.50);
+      ctx.rotate(-0.16);
+      ctx.strokeStyle = "rgba(142, 211, 134, 0.45)";
+      ctx.lineWidth = 32;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(-52, 10);
+      ctx.lineTo(-12, 54);
+      ctx.lineTo(76, -56);
+      ctx.stroke();
+      ctx.restore();
+
+      // Góc trên trái: Logo Vietnam Airlines
+      drawLotusIcon(ctx, 92, 98);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#00477e";
+      ctx.font = "bold 29px Arial, Helvetica, sans-serif";
+      ctx.fillText("Vietnam Airlines", 140, 95);
+
+      ctx.strokeStyle = "#005691";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(140, 107);
+      ctx.lineTo(354, 107);
+      ctx.stroke();
+
+      ctx.font = "bold 21px Arial, Helvetica, sans-serif";
+      ctx.fillText("PQC", 225, 131);
+
+      // Nội dung chính giữa (Không có tên Lương Xuân Ngọc)
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#03326a";
+      ctx.font = "bold 38px Arial, sans-serif";
+      ctx.fillText("Đã được ký điện tử bởi", w / 2, 206);
+
+      ctx.fillStyle = "#124982";
+      ctx.font = "italic 27px 'Times New Roman', Times, serif";
+      ctx.fillText("(Signed digitally by)", w / 2, 244);
+
+      ctx.fillStyle = "#00326a";
+      ctx.font = "bold 32px Arial, Helvetica, sans-serif";
+      ctx.fillText("VIETNAM AIRLINES – CHI NHÁNH PHÚ QUỐC", w / 2, 302);
+
+      // Dòng ngày tháng thực tế
+      ctx.fillStyle = "#023168";
+      ctx.font = "27px Arial, sans-serif";
+      ctx.fillText(`Ngày: ${nowObj.dateStr}`, w / 2, 362);
+    }
+
+    async function loadRecentList() {
+      const listEl = document.getElementById("recentList");
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/${NODE_PATH}.json`);
+        const data = await res.json();
+        if (!data) {
+          listEl.innerHTML = `<div style="font-size:12px; color:#64748b;">Chưa có biên bản nào.</div>`;
+          return;
+        }
+        const items = Object.entries(data)
+          .sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0))
+          .slice(0, 5);
+
+        listEl.innerHTML = items.map(([id, item]) => {
+          const isSigned = item.status === "SIGNED";
+          return `
+            <div class="pending-item" onclick="selectBb('${id}')">
+              <div>
+                <div style="font-size:13px; font-weight:700;">${id}</div>
+                <div style="font-size:12px; color:#475569;">${item.date || ""} ${item.time || ""} • ${item.location || ""}</div>
+              </div>
+              <span class="badge ${isSigned ? "badge-done" : "badge-wait"}">${isSigned ? "ĐÃ KÝ" : "CHỜ KÝ"}</span>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {}
+    }
+
+    function selectBb(id) {
+      document.getElementById("bbIdInput").value = id;
+      loadBienBan();
+    }
+
+    async function loadBienBan() {
+      const id = document.getElementById("bbIdInput").value.trim();
+      const box = document.getElementById("bbContentBox");
+      if (!id) return;
+
+      box.innerHTML = `<p>Đang tải biên bản <b>${id}</b>...</p>`;
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/${NODE_PATH}/${encodeURIComponent(id)}.json`);
+        const data = await res.json();
+        if (!data) {
+          box.innerHTML = `<p style="color:#dc2626;">Không tìm thấy biên bản mã <b>${id}</b>.</p>`;
+          return;
+        }
+
+        currentBbId = id;
+        box.innerHTML = `
+          <p><b>Mã biên bản:</b> ${id}</p>
+          <p><b>Thời gian:</b> ${data.date || "-"} lúc ${data.time || "-"}</p>
+          <p><b>Địa điểm:</b> ${data.location || "-"}</p>
+          <p><b>Thành phần:</b> ${[data.person1, data.person2, data.person3].filter(Boolean).join(", ") || "-"}</p>
+          <div class="desc-preview"><b>Nội dung:</b>\n${data.description || "(Không có nội dung)"}</div>
+        `;
+      } catch (err) {
+        box.innerHTML = `<p style="color:#dc2626;">Lỗi tải dữ liệu: ${err.message}</p>`;
+      }
+    }
+
+    async function confirmSign() {
+      const id = document.getElementById("bbIdInput").value.trim() || currentBbId;
+      const statusEl = document.getElementById("statusMsg");
+      const btn = document.getElementById("approveBtn");
+
+      if (!id) {
+        statusEl.style.color = "#dc2626";
+        statusEl.innerText = "Vui lòng chọn hoặc nhập mã biên bản trước!";
+        return;
+      }
+
+      drawExactStamp();
+      const stampCanvas = document.getElementById("stampCanvas");
+      const stampDataUrl = stampCanvas.toDataURL("image/png");
+      const nowObj = getNowVN();
+
+      btn.disabled = true;
+      btn.innerText = "ĐANG GỬI DẤU KÝ...";
+      statusEl.style.color = "#0284c7";
+      statusEl.innerText = "Đang đồng bộ chữ ký...";
+
+      try {
+        const payload = {
+          status: "SIGNED",
+          signatureDataUrl: stampDataUrl,
+          signedAtText: `${nowObj.dateStr}`,
+          signedTimestamp: Date.now()
+        };
+
+        const res = await fetch(`${FIREBASE_DB_URL}/${NODE_PATH}/${encodeURIComponent(id)}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) throw new Error("Gửi thất bại");
+
+        statusEl.style.color = "#15803d";
+        statusEl.innerText = `✓ Đã phê duyệt và ký thành công lúc ${nowObj.timeStr} ngày ${nowObj.dateStr}!`;
+        loadRecentList();
+      } catch (err) {
+        statusEl.style.color = "#dc2626";
+        statusEl.innerText = "Lỗi: " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "✓ Xác nhận phê duyệt & ký";
+      }
+    }
+
+    window.onload = function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const idFromUrl = urlParams.get("id");
+      if (idFromUrl) {
+        document.getElementById("bbIdInput").value = idFromUrl;
+        loadBienBan();
+      }
+
+      drawExactStamp();
+      timeInterval = setInterval(drawExactStamp, 5000);
+      loadRecentList();
+      setInterval(loadRecentList, 4000);
+    };
+  </script>
+</body>
+</html>
