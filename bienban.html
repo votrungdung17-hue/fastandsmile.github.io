@@ -3,14 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="BIÊN BẢN BẤT THƯỜNG">
     <title>BIÊN BẢN BẤT THƯỜNG</title>
 
     <!-- Icon / Favicon -->
-    <link rel="icon" type="image/png" href="https://votrungdung17-hue.github.io/fastandsmile.github.io/bbbt_1.png">
-    <link rel="apple-touch-icon" href="https://votrungdung17-hue.github.io/fastandsmile.github.io/bbbt_1.png">
+    <link rel="icon" type="image/png" href="https://votrungdung17-hue.github.io/fastandsmile.github.io/BBVV.png">
+    <link rel="apple-touch-icon" href="https://votrungdung17-hue.github.io/fastandsmile.github.io/BBVV.png">
     
     <style>
         * {
@@ -18,6 +15,7 @@
             margin: 0;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
+            text-transform: uppercase; /* ĐÃ THÊM: Ép toàn bộ văn bản và chữ gõ vào thành VIẾT HOA */
         }
 
         body {
@@ -44,7 +42,6 @@
         .header-bar h1 {
             font-size: 15px;
             font-weight: 700;
-            text-transform: uppercase;
         }
 
         .save-status {
@@ -84,7 +81,6 @@
             font-weight: bold;
             line-height: 1.3;
             color: #0054a6;
-            text-transform: uppercase;
         }
 
         .doc-title {
@@ -94,7 +90,6 @@
             font-weight: 800;
             margin: 15px 0 16px 0;
             line-height: 1.3;
-            text-transform: uppercase;
         }
 
         .section-title {
@@ -105,7 +100,6 @@
             margin-bottom: 10px;
             border-left: 3px solid #0056b3;
             padding-left: 8px;
-            text-transform: uppercase;
         }
 
         .meta-grid {
@@ -140,6 +134,7 @@
             font-size: 13px;
             outline: none;
             background-color: #fff;
+            text-transform: uppercase; /* Đảm bảo ô nhập liệu hiển thị chữ hoa */
         }
 
         .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
@@ -200,7 +195,6 @@
             font-weight: 700;
             color: #374151;
             margin-bottom: 8px;
-            text-transform: uppercase;
         }
 
         .sig-canvas-wrap {
@@ -233,36 +227,19 @@
 
         .sig-actions {
             display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .sig-btn-row {
-            display: flex;
             justify-content: space-between;
-            gap: 4px;
+            align-items: center;
         }
 
-        .btn-sm, label.btn-sm {
-            flex: 1;
-            padding: 5px 4px;
-            font-size: 10px;
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 11px;
             border-radius: 4px;
             border: 1px solid #d1d5db;
             cursor: pointer;
             background: #ffffff;
             color: #374151;
             font-weight: 600;
-            text-align: center;
-            display: inline-block;
-        }
-
-        .btn-sm:hover, label.btn-sm:hover {
-            background-color: #f3f4f6;
-        }
-
-        input[type="file"].sig-file-input {
-            display: none;
         }
 
         .bottom-bar {
@@ -302,6 +279,7 @@
 
         #print-area {
             display: none;
+            text-transform: uppercase; /* Đảm bảo bản in PDF cũng viết hoa toàn bộ */
         }
 
         @media print {
@@ -363,7 +341,7 @@
 
             <div class="form-group" style="margin-bottom: 12px;">
                 <label>ĐỊA ĐIỂM XẢY RA SỰ CỐ:</label>
-                <input type="text" id="location-input" placeholder="VD: Sân đỗ bài 19..." oninput="saveData()">
+                <input type="text" id="location-input" placeholder="VD: CỬA KHỞI HÀNH, SÂN ĐỖ..." oninput="saveData()">
             </div>
 
             <div class="section-title">THÀNH PHẦN THAM GIA (CÙNG NHAU LẬP BIÊN BẢN)</div>
@@ -371,99 +349,81 @@
             <div class="meta-grid" style="margin-bottom: 8px;">
                 <div class="form-group">
                     <label>1. ÔNG/BÀ (HỌ TÊN): </label>
-                    <input type="text" id="person-1" placeholder="Nhập họ tên..." oninput="saveData()">
+                    <input type="text" id="person-1" placeholder="NHẬP HỌ TÊN..." oninput="saveData()">
                 </div>
                 <div class="form-group">
                     <label>ĐẠI DIỆN: </label>
-                    <input type="text" id="rep-1" placeholder="VD: VNA..." oninput="saveData()">
+                    <input type="text" id="rep-1" placeholder="VD: VNA / ĐƠN VỊ..." oninput="saveData()">
                 </div>
             </div>
 
             <div class="meta-grid" style="margin-bottom: 8px;">
                 <div class="form-group">
                     <label>2. ÔNG/BÀ (HỌ TÊN):</label>
-                    <input type="text" id="person-2" placeholder="Nhập họ tên..." oninput="saveData()">
+                    <input type="text" id="person-2" placeholder="NHẬP HỌ TÊN..." oninput="saveData()">
                 </div>
                 <div class="form-group">
                     <label>ĐẠI DIỆN:</label>
-                    <input type="text" id="rep-2" placeholder="VD: Đội xe..." oninput="saveData()">
+                    <input type="text" id="rep-2" placeholder="VD: BÊN LIÊN QUAN..." oninput="saveData()">
                 </div>
             </div>
 
             <div class="meta-grid" style="margin-bottom: 8px;">
                 <div class="form-group">
                     <label>3. ÔNG/BÀ (HỌ TÊN):</label>
-                    <input type="text" id="person-3" placeholder="Nhập họ tên..." oninput="saveData()">
+                    <input type="text" id="person-3" placeholder="NHẬP HỌ TÊN..." oninput="saveData()">
                 </div>
                 <div class="form-group">
                     <label>ĐẠI DIỆN:</label>
-                    <input type="text" id="rep-3" placeholder="VD: Bên liên quan..." oninput="saveData()">
+                    <input type="text" id="rep-3" placeholder="VD: NGƯỜI LÀM CHỨNG..." oninput="saveData()">
                 </div>
             </div>
 
             <div class="section-title">NỘI DUNG XÁC NHẬN SỰ VIỆC</div>
             <div class="note-box">
                 <label>MÔ TẢ CHI TIẾT NỘI DUNG SỰ VIỆC:</label>
-                <textarea id="description-input" style="height: 120px;" placeholder="Nhập chi tiết diễn biến sự việc bất thường xảy ra..." oninput="saveData()"></textarea>
+                <textarea id="description-input" style="height: 120px;" placeholder="NHẬP CHI TIẾT DIỄN BIẾN SỰ VIỆC BẤT THƯỜNG XẢY RA..." oninput="saveData()"></textarea>
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
-                <label>Biên bản này được lập có sự chứng kiến và ký nhận của các bên liên quan.</label>
+                <label>BIÊN BẢN NÀY LÀ BẢN ĐIỆN TỬ, ĐƯỢC LẬP CÓ SỰ CHỨNG KIẾN VÀ KÝ XÁC NHẬN CỦA ĐẠI DIỆN HỢP PHÁP CÁC BÊN LIÊN QUAN.</label>
             </div>
 
             <div class="section-title">CHỮ KÝ CÁC BÊN</div>
             <div class="signature-section">
-                <!-- Chữ ký 1 -->
                 <div class="sig-box">
                     <div class="sig-title">ĐẠI DIỆN VNA</div>
                     <div class="sig-canvas-wrap" id="wrap-sig-1">
-                        <canvas id="canvas-sig-1" width="232" height="110"></canvas>
+                        <canvas id="canvas-sig-1"></canvas>
                     </div>
+                    <input type="text" class="sig-name-input" id="name-sig-1" placeholder="HỌ VÀ TÊN..." oninput="saveData()">
                     <div class="sig-actions">
-                        <div class="sig-btn-row">
-                            <button class="btn-sm" style="width: 100%; color: #dc2626;" onclick="clearSignature(1)">🗑️ XÓA / KÝ LẠI</button>
-                        </div>
-                        <span id="sig-status-1" style="font-size: 11px; font-weight: bold; color: #10b981; margin-top: 2px;"></span>
+                        <button class="btn-sm" onclick="clearSignature(1)">XÓA / KÝ LẠI</button>
+                        <span id="sig-status-1" style="font-size: 11px; font-weight: bold; color: #10b981;"></span>
                     </div>
                 </div>
 
-                <!-- Chữ ký 2 -->
                 <div class="sig-box">
                     <div class="sig-title">ĐẠI DIỆN CÁC BÊN LIÊN QUAN</div>
                     <div class="sig-canvas-wrap" id="wrap-sig-2">
-                        <canvas id="canvas-sig-2" width="232" height="110"></canvas>
+                        <canvas id="canvas-sig-2"></canvas>
                     </div>
-                    <input type="text" class="sig-name-input" id="name-sig-2" placeholder="Họ và tên..." oninput="saveData()">
+                    <input type="text" class="sig-name-input" id="name-sig-2" placeholder="HỌ VÀ TÊN..." oninput="saveData()">
                     <div class="sig-actions">
-                        <div class="sig-btn-row">
-                            <label class="btn-sm" for="file-sig-2">📤 Tải ảnh lên</label>
-                            <input type="file" id="file-sig-2" class="sig-file-input" accept="image/*" onchange="uploadSignature(2, event)">
-                            <button class="btn-sm" onclick="downloadSignature(2)">📥 Tải về</button>
-                        </div>
-                        <div class="sig-btn-row" style="margin-top: 4px;">
-                            <button class="btn-sm" style="width: 100%; color: #dc2626;" onclick="clearSignature(2)">🗑️ XÓA / KÝ LẠI</button>
-                        </div>
-                        <span id="sig-status-2" style="font-size: 11px; font-weight: bold; color: #10b981; margin-top: 2px;"></span>
+                        <button class="btn-sm" onclick="clearSignature(2)">XÓA / KÝ LẠI</button>
+                        <span id="sig-status-2" style="font-size: 11px; font-weight: bold; color: #10b981;"></span>
                     </div>
                 </div>
 
-                <!-- Chữ ký 3 -->
                 <div class="sig-box">
                     <div class="sig-title">NGƯỜI LÀM CHỨNG</div>
                     <div class="sig-canvas-wrap" id="wrap-sig-3">
-                        <canvas id="canvas-sig-3" width="232" height="110"></canvas>
+                        <canvas id="canvas-sig-3"></canvas>
                     </div>
-                    <input type="text" class="sig-name-input" id="name-sig-3" placeholder="Họ và tên..." oninput="saveData()">
+                    <input type="text" class="sig-name-input" id="name-sig-3" placeholder="HỌ VÀ TÊN..." oninput="saveData()">
                     <div class="sig-actions">
-                        <div class="sig-btn-row">
-                            <label class="btn-sm" for="file-sig-3">📤 Tải ảnh lên</label>
-                            <input type="file" id="file-sig-3" class="sig-file-input" accept="image/*" onchange="uploadSignature(3, event)">
-                            <button class="btn-sm" onclick="downloadSignature(3)">📥 Tải về</button>
-                        </div>
-                        <div class="sig-btn-row" style="margin-top: 4px;">
-                            <button class="btn-sm" style="width: 100%; color: #dc2626;" onclick="clearSignature(3)">🗑️ XÓA / KÝ LẠI</button>
-                        </div>
-                        <span id="sig-status-3" style="font-size: 11px; font-weight: bold; color: #10b981; margin-top: 2px;"></span>
+                        <button class="btn-sm" onclick="clearSignature(3)">XÓA / KÝ LẠI</button>
+                        <span id="sig-status-3" style="font-size: 11px; font-weight: bold; color: #10b981;"></span>
                     </div>
                 </div>
             </div>
@@ -486,23 +446,7 @@
 
         document.getElementById('date-input').valueAsDate = new Date();
 
-        function isCanvasBlank(canvas) {
-            const ctx = canvas.getContext('2d');
-            const pixelBuffer = new Uint32Array(
-                ctx.getImageData(0, 0, canvas.width, canvas.height).data.buffer
-            );
-            return !pixelBuffer.some(color => color !== 0);
-        }
-
         function saveData() {
-            for (let i = 1; i <= 3; i++) {
-                const cv = document.getElementById(`canvas-sig-${i}`);
-                if (cv && !isCanvasBlank(cv)) {
-                    sigDrawn[i] = true;
-                    sigDataUrl[i] = cv.toDataURL('image/png');
-                }
-            }
-
             const dataToSave = {
                 date: document.getElementById('date-input').value,
                 time: document.getElementById('time-input').value,
@@ -514,11 +458,12 @@
                 person3: document.getElementById('person-3').value,
                 rep3: document.getElementById('rep-3').value,
                 description: document.getElementById('description-input').value,
+                nameSig1: document.getElementById('name-sig-1').value,
                 nameSig2: document.getElementById('name-sig-2').value,
                 nameSig3: document.getElementById('name-sig-3').value,
-                sigDataUrl1: sigDrawn[1] ? sigDataUrl[1] : '',
-                sigDataUrl2: sigDrawn[2] ? sigDataUrl[2] : '',
-                sigDataUrl3: sigDrawn[3] ? sigDataUrl[3] : ''
+                sigDataUrl1: sigDrawn[1] ? document.getElementById('canvas-sig-1').toDataURL('image/png') : '',
+                sigDataUrl2: sigDrawn[2] ? document.getElementById('canvas-sig-2').toDataURL('image/png') : '',
+                sigDataUrl3: sigDrawn[3] ? document.getElementById('canvas-sig-3').toDataURL('image/png') : ''
             };
 
             localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
@@ -547,7 +492,7 @@
 
                 if (parsed.description) document.getElementById('description-input').value = parsed.description;
 
-                
+                if (parsed.nameSig1) document.getElementById('name-sig-1').value = parsed.nameSig1;
                 if (parsed.nameSig2) document.getElementById('name-sig-2').value = parsed.nameSig2;
                 if (parsed.nameSig3) document.getElementById('name-sig-3').value = parsed.nameSig3;
 
@@ -641,66 +586,16 @@
         initSignatureCanvas(2);
         initSignatureCanvas(3);
 
-        // --- BỔ SUNG: TẢI ẢNH CHỮ KÝ LÊN CANVAS ---
-        function uploadSignature(id, event) {
-            const file = event.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.getElementById(`canvas-sig-${id}`);
-                    const ctx = canvas.getContext('2d');
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    
-                    sigDrawn[id] = true;
-                    sigDataUrl[id] = canvas.toDataURL('image/png');
-                    document.getElementById(`sig-status-${id}`).innerText = "✓ ĐÃ TẢI ẢNH";
-                    saveData();
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        // --- BỔ SUNG: TẢI ẢNH CHỮ KÝ VỀ MÁY (.PNG) ---
-        function downloadSignature(id) {
-            const canvas = document.getElementById(`canvas-sig-${id}`);
-            if (isCanvasBlank(canvas)) {
-                alert("Chưa có chữ ký để tải về!");
-                return;
-            }
-            const dataURL = canvas.toDataURL("image/png");
-            const link = document.createElement('a');
-            link.href = dataURL;
-            link.download = `chu-ky-vitri-${id}.png`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-
-            function clearSignature(id) {
+        function clearSignature(id) {
             const canvas = document.getElementById(`canvas-sig-${id}`);
             const ctx = canvas.getContext('2d');
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            const nameEl = document.getElementById(`name-sig-${id}`);
-            if (nameEl) nameEl.value = '';
-
-            const fileEl = document.getElementById(`file-sig-${id}`);
-            if (fileEl) fileEl.value = '';
-
+            document.getElementById(`name-sig-${id}`).value = '';
             sigDrawn[id] = false;
             sigDataUrl[id] = '';
-
-            const statusEl = document.getElementById(`sig-status-${id}`);
-            if (statusEl) statusEl.innerText = "";
-
+            document.getElementById(`sig-status-${id}`).innerText = "";
             saveData();
         }
-
 
         function resetForm() {
             if (confirm("LÀM MỚI SẼ XÓA HẾT TOÀN BỘ DỮ LIỆU ĐÃ LƯU. BẠN CÓ CHẮC CHẮN KHÔNG?")) {
@@ -710,16 +605,8 @@
         }
 
         function exportToPDF() {
-            for (let i = 1; i <= 3; i++) {
-                const cv = document.getElementById(`canvas-sig-${i}`);
-                if (cv && !isCanvasBlank(cv)) {
-                    sigDrawn[i] = true;
-                    sigDataUrl[i] = cv.toDataURL('image/png');
-                }
-            }
-
             const dateVal = document.getElementById('date-input').value;
-            let day = '', month = '', year = '';
+            let day = '......', month = '......', year = '20...';
             if (dateVal) {
                 const parts = dateVal.split('-');
                 year = parts[0];
@@ -728,125 +615,124 @@
             }
 
             const timeVal = document.getElementById('time-input').value;
-            let hour = '', minute = '';
+            let hour = '......', minute = '......';
             if (timeVal) {
                 const tParts = timeVal.split(':');
                 hour = tParts[0];
                 minute = tParts[1];
             }
 
-            const location = document.getElementById('location-input').value || '';
-            const p1 = document.getElementById('person-1').value || '';
-            const r1 = document.getElementById('rep-1').value || '';
-            const p2 = document.getElementById('person-2').value || '';
-            const r2 = document.getElementById('rep-2').value || '';
-            const p3 = document.getElementById('person-3').value || '';
-            const r3 = document.getElementById('rep-3').value || '';
+            const location = document.getElementById('location-input').value || '........................................................................................';
+            
+            const p1 = document.getElementById('person-1').value || '...............................................';
+            const r1 = document.getElementById('rep-1').value || '...............................................';
+            
+            const p2 = document.getElementById('person-2').value || '...............................................';
+            const r2 = document.getElementById('rep-2').value || '...............................................';
+
+            const p3 = document.getElementById('person-3').value || '...............................................';
+            const r3 = document.getElementById('rep-3').value || '...............................................';
 
             const description = document.getElementById('description-input').value || '';
 
-            
-            const nameSig1 = document.getElementById('name-sig-1')?.value || '';
-            const nameSig2 = document.getElementById('name-sig-2')?.value || '';
-            const nameSig3 = document.getElementById('name-sig-3')?.value || '';
+            const nameSig1 = document.getElementById('name-sig-1').value || '';
+            const nameSig2 = document.getElementById('name-sig-2').value || '';
+            const nameSig3 = document.getElementById('name-sig-3').value || '';
 
-
-            let sigImg1 = sigDrawn[1] ? sigDataUrl[1] : '';
-            let sigImg2 = sigDrawn[2] ? sigDataUrl[2] : '';
-            let sigImg3 = sigDrawn[3] ? sigDataUrl[3] : '';
+            let sigImg1 = sigDrawn[1] ? document.getElementById('canvas-sig-1').toDataURL('image/png') : '';
+            let sigImg2 = sigDrawn[2] ? document.getElementById('canvas-sig-2').toDataURL('image/png') : '';
+            let sigImg3 = sigDrawn[3] ? document.getElementById('canvas-sig-3').toDataURL('image/png') : '';
 
             let linesHtml = '';
             if (description) {
-                linesHtml = `<div style="text-align: justify; line-height: 2.2; text-indent: 20px; font-style: italic;">${description.replace(/\n/g, '<br>')}</div>`;
+                linesHtml = `<div style="text-align: justify; line-height: 2.2; text-indent: 20px;">${description.replace(/\n/g, '<br>')}</div>`;
             } else {
-                for (let i = 0; i < 8; i++) {
-                    linesHtml += `<div style="border-bottom: 1px dotted #000; height: 28px;"></div>`;
+                for (let i = 0; i < 12; i++) {
+                    linesHtml += `<div style="border-bottom: 1px dotted #444; height: 28px;"></div>`;
                 }
             }
 
             const printContainer = document.getElementById('print-area');
             printContainer.innerHTML = `
-                <div style="font-family: 'Times New Roman', Times, serif; color: #000; width: 100%; box-sizing: border-box; font-size: 13pt; line-height: 1.5; padding: 0 5mm;">
+                <div style="font-family: 'Times New Roman', Times, serif; color: #000; width: 100%; box-sizing: border-box; font-size: 13pt; line-height: 1.5; padding: 0 5mm; text-transform: uppercase;">
                     
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;" border="0">
+                    <!-- Header Table -->
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; text-transform: uppercase;" border="0">
                         <tr>
                             <td style="vertical-align: top; text-align: left; font-size: 11pt; color: #333;">
                                 TCT HÀNG KHÔNG VIỆT NAM<br>
                                 <b>CHI NHÁNH KHU VỰC VIỆT NAM</b>
                             </td>
                             <td style="vertical-align: top; text-align: right; font-size: 11pt; font-style: italic; color: #333;">
-                                Mã Số: BM-CNVN-045<br>
-                                Lần Ban Hành: 01
+                                MÃ SỐ: BM-CNVN-045<br>
+                                LẦN BAN HÀNH: 01
                             </td>
                         </tr>
                     </table>
 
+                    <!-- Quốc hiệu & Tiêu đề -->
                     <div style="text-align: center; margin-bottom: 25px;">
                         <div style="font-weight: bold; font-size: 13pt;">CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
                         <div style="font-weight: bold; font-size: 13pt; margin-top: 2px;">
-                            <span style="border-bottom: 1px solid #000; padding-bottom: 1px;">Độc lập - Tự do - Hạnh phúc</span>
+                            <span style="border-bottom: 1px solid #000; padding-bottom: 1px;">ĐỘC LẬP - TỰ DO - HẠNH PHÚC</span>
                         </div>
                         <div style="font-size: 18pt; font-weight: bold; margin-top: 22px;">BIÊN BẢN BẤT THƯỜNG</div>
                     </div>
 
+                    <!-- Nội dung thông tin -->
                     <div style="font-size: 13pt; line-height: 1.8;">
                         <div style="margin-bottom: 10px;">
-                            Hôm nay, ngày <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${day}</span> 
-                            tháng <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${month}</span> 
-                            năm <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 45px; text-align: center;">${year}</span>, 
-                            vào hồi <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 45px; text-align: center;">${hour}</span> 
-                            giờ <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${minute}</span>, 
-                            tại: <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 200px;">${location}</span>
+                            HÔM NAY, NGÀY <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${day}</span> 
+                            THÁNG <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${month}</span> 
+                            NĂM <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 45px; text-align: center;">${year}</span>, 
+                            VÀO HỒI <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 45px; text-align: center;">${hour}</span> 
+                            GIỜ <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${minute}</span>, 
+                            TẠI : <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 200px;">${location}</span>
                         </div>
 
-                        <div style="margin-top: 12px; margin-bottom: 8px;">Chúng tôi gồm:</div>
+                        <div style="margin-top: 12px; margin-bottom: 8px;">CHÚNG TÔI GỒM :</div>
 
-                        <div style="margin-left: 25px; margin-bottom: 6px; white-space: nowrap;">
-                            1. Ông/Bà: <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px; text-align: center;">${p1}</span> 
-                            Đại diện: <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px; text-align: center;">${r1}</span>
+                        <div style="margin-left: 25px; margin-bottom: 6px;">
+                            1. ÔNG/BÀ <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${p1}</span> 
+                            ĐẠI DIỆN <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${r1}</span>
                         </div>
-                        <div style="margin-left: 25px; margin-bottom: 6px; white-space: nowrap;">
-                            2. Ông/Bà: <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px; text-align: center;">${p2}</span> 
-                            Đại diện: <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px; text-align: center;">${r2}</span>
+                        <div style="margin-left: 25px; margin-bottom: 6px;">
+                            2. ÔNG/BÀ <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${p2}</span> 
+                            ĐẠI DIỆN <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${r2}</span>
                         </div>
-                        <div style="margin-left: 25px; margin-bottom: 6px; white-space: nowrap;">
-                            3. Ông/Bà: <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px; text-align: center;">${p3}</span> 
-                            Đại diện: <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px; text-align: center;">${r3}</span>
+                        <div style="margin-left: 25px; margin-bottom: 6px;">
+                            3. ÔNG/BÀ <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${p3}</span> 
+                            ĐẠI DIỆN <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${r3}</span>
                         </div>
 
-                        <div style="margin-top: 14px; margin-bottom: 10px;">Cùng nhau lập biên bản xác nhận sự việc sau:</div>
+                        <div style="margin-top: 14px; margin-bottom: 10px;">CÙNG NHAU LẬP BIÊN BẢN XÁC NHẬN SỰ VIỆC SAU :</div>
 
                         <div style="margin-bottom: 15px;">
                             ${linesHtml}
                         </div>
 
                         <div style="margin-top: 15px;">
-                            Biên bản này được lập có sự chứng kiến và ký nhận của các bên liên quan.
+                            BIÊN BẢN NÀY LÀ BẢN ĐIỆN TỬ, ĐƯỢC LẬP CÓ SỰ CHỨNG KIẾN VÀ KÝ XÁC NHẬN CỦA ĐẠI DIỆN HỢP PHÁP CÁC BÊN LIÊN QUAN.
                         </div>
                     </div>
 
-                    <div style="margin-top: 30px; page-break-inside: avoid;">
+                    <!-- Chữ ký 3 cột -->
+                    <div style="margin-top: 40px; page-break-inside: avoid;">
                         <table style="width: 100%; border-collapse: collapse; text-align: center;" border="0">
                             <tr>
-                                <td style="width: 33.33%; vertical-align: top; font-weight: bold; font-size: 10pt; white-space: nowrap; padding: 0 2px;">
+                                <td style="width: 33.33%; vertical-align: top; font-weight: bold; font-size: 11pt;">
                                     ĐẠI DIỆN VNA<br>
-                                    <div style="height: 80px; display: flex; align-items: center; justify-content: center; margin: 5px 0;">
-                                        ${sigImg1 ? `<img src="${sigImg1}" class="sig-print-img" style="max-height: 80px; max-width: 100%;">` : ''}
-                                    </div>
+                                    ${sigImg1 ? `<img src="${sigImg1}" style="max-height: 70px; max-width: 100%; margin-top: 10px;"><br>` : '<div style="height:70px;"></div>'}
                                     <span style="font-size: 11pt; font-weight: normal;">${nameSig1}</span>
                                 </td>
-                                <td style="width: 33.33%; vertical-align: top; font-weight: bold; font-size: 10pt; white-space: nowrap; padding: 0 2px;">
+                                <td style="width: 33.33%; vertical-align: top; font-weight: bold; font-size: 11pt;">
                                     ĐẠI DIỆN CÁC BÊN LIÊN QUAN<br>
-                                    <div style="height: 80px; display: flex; align-items: center; justify-content: center; margin: 5px 0;">
-                                        ${sigImg2 ? `<img src="${sigImg2}" class="sig-print-img" style="max-height: 80px; max-width: 100%;">` : ''}
-                                    </div>
+                                    ${sigImg2 ? `<img src="${sigImg2}" style="max-height: 70px; max-width: 100%; margin-top: 10px;"><br>` : '<div style="height:70px;"></div>'}
                                     <span style="font-size: 11pt; font-weight: normal;">${nameSig2}</span>
                                 </td>
-                                <td style="width: 33.33%; vertical-align: top; font-weight: bold; font-size: 10pt; white-space: nowrap; padding: 0 2px;">
+                                <td style="width: 33.33%; vertical-align: top; font-weight: bold; font-size: 11pt;">
                                     NGƯỜI LÀM CHỨNG<br>
-                                    <div style="height: 80px; display: flex; align-items: center; justify-content: center; margin: 5px 0;">
-                                        ${sigImg3 ? `<img src="${sigImg3}" class="sig-print-img" style="max-height: 80px; max-width: 100%;">` : ''}
-                                    </div>
+                                    ${sigImg3 ? `<img src="${sigImg3}" style="max-height: 70px; max-width: 100%; margin-top: 10px;"><br>` : '<div style="height:70px;"></div>'}
                                     <span style="font-size: 11pt; font-weight: normal;">${nameSig3}</span>
                                 </td>
                             </tr>
@@ -856,37 +742,10 @@
                 </div>
             `;
 
-            const printImgs = printContainer.querySelectorAll('.sig-print-img');
-            let loadedCount = 0;
-
-            const triggerPrint = () => {
-                setTimeout(() => {
-                    try {
-                        window.print();
-                    } catch (e) {
-                        alert("Trình duyệt không cho phép tự động mở hộp thoại in. Bạn vui lòng nhấn Ctrl + P để in/xuất PDF.");
-                    }
-                }, 150);
-            };
-
-            if (printImgs.length === 0) {
-                triggerPrint();
-            } else {
-                printImgs.forEach(img => {
-                    if (img.complete) {
-                        loadedCount++;
-                        if (loadedCount === printImgs.length) triggerPrint();
-                    } else {
-                        img.onload = () => {
-                            loadedCount++;
-                            if (loadedCount === printImgs.length) triggerPrint();
-                        };
-                        img.onerror = () => {
-                            loadedCount++;
-                            if (loadedCount === printImgs.length) triggerPrint();
-                        };
-                    }
-                });
+            try {
+                window.print();
+            } catch (e) {
+                alert("TRÌNH DUYỆT KHÔNG CHO PHÉP TỰ ĐỘNG MỞ HỘP THOẠI IN. BẠN VUI LÒNG NHẤN TỔ HỢP PHÍM CTRL + P (HOẶC CMD + P TRÊN MAC) ĐỂ IN/XUẤT PDF.");
             }
         }
 
@@ -894,119 +753,5 @@
             loadData();
         };
     </script>
-<script>
-  // CẤU HÌNH LIÊN KẾT ĐẾN FIREBASE CỦA BẠN
-  const VNA_FIREBASE_URL = "https://signature-cc818-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const VNA_NODE_PATH = "bien_ban_vna_pqc";
-  // Link trang ký duyệt điện thoại của bạn trên GitHub Pages
-  const VNA_SIGNER_APP_URL = "https://pfm.io.vn/signature2.html";
-
-  let activeApprovalId = "";
-  let approvalPollTimer = null;
-
-  (function injectSendToLeaderButton() {
-    const sig1Box = document.querySelector("#canvas-sig-1")?.closest(".sig-box");
-    if (!sig1Box) return;
-
-    const actionsEl = sig1Box.querySelector(".sig-actions");
-    const wrapper = document.createElement("div");
-    wrapper.style.marginTop = "6px";
-    wrapper.innerHTML = `
-      <button type="button" class="btn-sm" id="btn-send-vna-sign" onclick="sendBienBanToLeader()"
-        style="width:100%; background:#0056b3; color:#fff; border-color:#0056b3; padding:6px; font-weight:700;">
-        📩 Gửi lãnh đạo ký
-      </button>
-      <div id="vna-sign-workflow-info" style="font-size:10px; color:#374151; margin-top:4px; text-align:left; word-break:break-all;"></div>
-    `;
-    actionsEl.appendChild(wrapper);
-  })();
-
-  async function sendBienBanToLeader() {
-    const infoBox = document.getElementById("vna-sign-workflow-info");
-    const btn = document.getElementById("btn-send-vna-sign");
-
-    if (!activeApprovalId) {
-      const now = new Date();
-      const pad = n => String(n).padStart(2, "0");
-      activeApprovalId = `BB-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-    }
-
-    const payload = {
-      id: activeApprovalId,
-      status: "PENDING",
-      createdAt: Date.now(),
-      date: document.getElementById("date-input").value,
-      time: document.getElementById("time-input").value,
-      location: document.getElementById("location-input").value,
-      person1: document.getElementById("person-1").value,
-      rep1: document.getElementById("rep-1").value,
-      person2: document.getElementById("person-2").value,
-      rep2: document.getElementById("rep-2").value,
-      person3: document.getElementById("person-3").value,
-      rep3: document.getElementById("rep-3").value,
-      description: document.getElementById("description-input").value
-    };
-
-    btn.disabled = true;
-    btn.innerText = "⏳ Đang gửi...";
-
-    try {
-      const res = await fetch(`${VNA_FIREBASE_URL}/${VNA_NODE_PATH}/${encodeURIComponent(activeApprovalId)}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error("Không kết nối được Firebase");
-
-      const signLink = `${VNA_SIGNER_APP_URL}?id=${encodeURIComponent(activeApprovalId)}`;
-      infoBox.innerHTML = `
-        <div><b>Mã:</b> ${activeApprovalId}</div>
-        <div style="color:#d97706; font-weight:700;">⏳ Đang chờ lãnh đạo ký...</div>
-      `;
-
-      startPollingSignature(activeApprovalId);
-    } catch (err) {
-      infoBox.innerHTML = `<span style="color:#dc2626;">Lỗi: ${err.message}</span>`;
-    } finally {
-      btn.disabled = false;
-      btn.innerText = "📩 Gửi lại / Cập nhật ND";
-    }
-  }
-
-  function startPollingSignature(bbId) {
-    if (approvalPollTimer) clearInterval(approvalPollTimer);
-
-    approvalPollTimer = setInterval(async () => {
-      try {
-        const res = await fetch(`${VNA_FIREBASE_URL}/${VNA_NODE_PATH}/${encodeURIComponent(bbId)}.json`);
-        const data = await res.json();
-        if (data && data.status === "SIGNED" && data.signatureDataUrl) {
-          clearInterval(approvalPollTimer);
-
-          sigDrawn[1] = true;
-          sigDataUrl[1] = data.signatureDataUrl;
-          loadSignatureToCanvas(1, data.signatureDataUrl);
-
-          // Xóa placeholder ô họ tên để không đè lên dấu
-          
-
-          const statusSpan = document.getElementById("sig-status-1");
-          if (statusSpan) {
-            statusSpan.innerText = `✓ ĐÃ KÝ ĐIỆN TỬ`;
-          }
-
-          const infoBox = document.getElementById("vna-sign-workflow-info");
-          if (infoBox) {
-            infoBox.innerHTML = `<span style="color:#15803d; font-weight:700;">✓ Lãnh đạo đã ký ngày ${data.signedAtText || ""}</span>`;
-          }
-
-          saveData();
-        }
-      } catch (e) {}
-    }, 2000);
-  }
-</script>
-
-
 </body>
 </html>
