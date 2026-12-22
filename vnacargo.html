@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> Air Cargo Manifest (CM1238)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Base screen styling */
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #e5e7eb;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Centered A4 Paper Sheet */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 20px auto;
+      padding: 12mm 14mm;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Font families matching the original PDF */
+    .font-serif-manifest {
+      font-family: "Times New Roman", Times, Georgia, serif;
+    }
+
+    .font-sans-manifest {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* Seamless inline editable fields */
+    .editable-field {
+      outline: none;
+      border-radius: 2px;
+      transition: background-color 0.15s ease, outline-color 0.15s ease;
+      min-width: 10px;
+      display: inline-block;
+    }
+
+    .editable-field:hover {
+      background-color: rgba(14, 165, 233, 0.08);
+      outline: 1px dashed #0284c7;
+    }
+
+    .editable-field:focus {
+      background-color: rgba(254, 240, 138, 0.55);
+      outline: 1px dashed #0369a1;
+    }
+
+    /* Double-line header bar matching the exact image */
+    .cargo-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .cargo-table thead tr th {
+      font-family: Arial, Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 6px 4px;
+      border-top: 3px double #000000;
+      border-bottom: 1.5px solid #000000;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .cargo-table tbody td {
+      padding: 3px 4px;
+      vertical-align: top;
+    }
+
+    /* Short horizontal black lines above subtotal pieces and weight */
+    .subtotal-line {
+      border-top: 1.2px solid #000000;
+      display: inline-block;
+      min-width: 44px;
+      padding-top: 3px;
+    }
+
+    /* Delete button shown only on row hover */
+    .row-delete-btn {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    tr:hover .row-delete-btn {
+      opacity: 1;
+    }
+
+    /* Print / PDF Styles */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background-color: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .page-wrapper {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+
+      .a4-page {
+        width: 210mm !important;
+        min-height: 297mm !important;
+        margin: 0 !important;
+        padding: 12mm 14mm !important;
+        box-shadow: none !important;
+        page-break-after: avoid;
+      }
+
+      .editable-field:hover,
+      .editable-field:focus {
+        background-color: transparent !important;
+        outline: none !important;
+      }
+    }
+
+    /* Horizontal scroll wrapper for narrow viewports */
+    @media (max-width: 820px) {
+      .page-wrapper {
+        overflow-x: auto;
+        padding: 0 8px;
+      }
+      .a4-page {
+        margin: 12px 0;
+      }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-5{bottom:1.25rem}.right-0{right:0px}.right-5{right:1.25rem}.top-0{top:0px}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mr-2{margin-right:0.5rem}.mr-3{margin-right:0.75rem}.mr-4{margin-right:1rem}.mr-8{margin-right:2rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-10{margin-top:2.5rem}.flex{display:flex}.h-3\.5{height:0.875rem}.min-h-\[14px\]{min-height:14px}.min-h-\[48px\]{min-height:48px}.w-3\.5{width:0.875rem}.w-\[10\.5\%\]{width:10.5%}.w-\[125px\]{width:125px}.w-\[15\.5\%\]{width:15.5%}.w-\[26\%\]{width:26%}.w-\[38\%\]{width:38%}.w-\[62\%\]{width:62%}.w-\[82px\]{width:82px}.max-w-5xl{max-width:64rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-1{gap:0.25rem}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.bg-\[\#00687F\]{--tw-bg-opacity:1;background-color:rgb(0 104 127 / var(--tw-bg-opacity, 1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.pr-3{padding-right:0.75rem}.pr-6{padding-right:1.5rem}.pb-1\.5{padding-bottom:0.375rem}.pt-0\.5{padding-top:0.125rem}.pt-2\.5{padding-top:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[13px\]{font-size:13px}.text-\[15px\]{font-size:15px}.text-\[17px\]{font-size:17px}.text-\[19px\]{font-size:19px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-\[12px\]{font-size:12px}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[1\.45\]{line-height:1.45}.leading-\[1\.55\]{line-height:1.55}.leading-none{line-height:1}.leading-tight{line-height:1.25}.tracking-normal{letter-spacing:0em}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-\[\#00687F\]{--tw-text-opacity:1;color:rgb(0 104 127 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-500:hover{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:text-red-800:hover{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.active\:bg-amber-600:active{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.active\:bg-emerald-700:active{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.active\:bg-sky-700:active{--tw-bg-opacity:1;background-color:rgb(3 105 161 / var(--tw-bg-opacity, 1))}.active\:bg-slate-800:active{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-5{bottom:1.25rem}.right-0{right:0px}.right-5{right:1.25rem}.top-0{top:0px}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mr-2{margin-right:0.5rem}.mr-3{margin-right:0.75rem}.mr-4{margin-right:1rem}.mr-8{margin-right:2rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-10{margin-top:2.5rem}.flex{display:flex}.inline-flex{display:inline-flex}.hidden{display:none}.h-3\.5{height:0.875rem}.max-h-\[82px\]{max-height:82px}.min-h-\[14px\]{min-height:14px}.min-h-\[48px\]{min-height:48px}.w-3\.5{width:0.875rem}.w-\[10\.5\%\]{width:10.5%}.w-\[125px\]{width:125px}.w-\[15\.5\%\]{width:15.5%}.w-\[26\%\]{width:26%}.w-\[38\%\]{width:38%}.w-\[62\%\]{width:62%}.w-\[82px\]{width:82px}.w-auto{width:auto}.max-w-5xl{max-width:64rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-lg{border-radius:0.5rem}.border{border-width:1px}.border-teal-400\/30{border-color:rgb(45 212 191 / 0.3)}.bg-\[\#005B6A\]{--tw-bg-opacity:1;background-color:rgb(0 91 106 / var(--tw-bg-opacity, 1))}.bg-\[\#00687F\]{--tw-bg-opacity:1;background-color:rgb(0 104 127 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-sky-600{--tw-bg-opacity:1;background-color:rgb(2 132 199 / var(--tw-bg-opacity, 1))}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.object-contain{object-fit:contain}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.pb-1\.5{padding-bottom:0.375rem}.pr-3{padding-right:0.75rem}.pr-6{padding-right:1.5rem}.pt-0\.5{padding-top:0.125rem}.pt-2\.5{padding-top:0.625rem}.text-left{text-align:left}.text-center{text-align:center}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-\[13px\]{font-size:13px}.text-\[15px\]{font-size:15px}.text-\[19px\]{font-size:19px}.text-\[20px\]{font-size:20px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-\[1\.45\]{line-height:1.45}.leading-\[1\.55\]{line-height:1.55}.leading-none{line-height:1}.leading-tight{line-height:1.25}.tracking-normal{letter-spacing:0em}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-\[\#005B6A\]{--tw-text-opacity:1;color:rgb(0 91 106 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.opacity-0{opacity:0}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.hover\:bg-\[\#004854\]:hover{--tw-bg-opacity:1;background-color:rgb(0 72 84 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-red-50:hover{--tw-bg-opacity:1;background-color:rgb(254 242 242 / var(--tw-bg-opacity, 1))}.hover\:bg-sky-500:hover{--tw-bg-opacity:1;background-color:rgb(14 165 233 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-600:hover{--tw-bg-opacity:1;background-color:rgb(71 85 105 / var(--tw-bg-opacity, 1))}.hover\:text-red-800:hover{--tw-text-opacity:1;color:rgb(153 27 27 / var(--tw-text-opacity, 1))}.active\:bg-\[\#00363f\]:active{--tw-bg-opacity:1;background-color:rgb(0 54 63 / var(--tw-bg-opacity, 1))}.active\:bg-emerald-700:active{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.active\:bg-indigo-700:active{--tw-bg-opacity:1;background-color:rgb(67 56 202 / var(--tw-bg-opacity, 1))}.active\:bg-sky-700:active{--tw-bg-opacity:1;background-color:rgb(3 105 161 / var(--tw-bg-opacity, 1))}.active\:bg-slate-800:active{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}</style></head>
+<body>
+
+  <!-- Non-printing Sticky Vietnamese Toolbar -->
+  <header class="no-print sticky top-0 z-50 bg-slate-900 text-white shadow-md px-4 py-2.5">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="bg-[#00687F] text-white font-bold px-2 py-0.5 rounded text-xs tracking-wide">VN</span>
+        <div>
+          <h1 class="text-sm font-semibold leading-tight">Air Cargo Manifest — CM1238</h1>
+          <p class="text-[11px] text-slate-300">Nhấn trực tiếp vào bất kỳ ô chữ nào để chỉnh sửa trước khi in/xuất PDF.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="addAwbRow()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs font-medium rounded shadow transition cursor-pointer">
+          + Thêm AWB
+        </button>
+
+        <button onclick="addUldSection()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white text-xs font-medium rounded shadow transition cursor-pointer">
+          + Thêm ULD
+        </button>
+
+        <button onclick="resetToDefault()" class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 active:bg-slate-800 text-white text-xs font-medium rounded shadow transition cursor-pointer">
+          Khôi phục mặc định
+        </button>
+
+        <button onclick="window.print()" class="px-4 py-1.5 bg-[#005B6A] hover:bg-[#004854] active:bg-[#00363f] text-white text-xs font-bold rounded shadow transition flex items-center gap-1.5 cursor-pointer border border-teal-400/30">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"></path>
+          </svg>
+          <span>In / Xuất PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main A4 Printable Container -->
+  <div class="page-wrapper">
+    <main class="a4-page" id="manifest-page">
+
+      <!-- 1. TOP CENTERED VIETNAM AIRLINES LOGO -->
+      <div class="flex flex-col items-center justify-center mt-1 mb-6" id="logo-container">
+        <img src="https://raw.githubusercontent.com/votrungdung17-hue/fastandsmile.github.io/main/logovna.png" alt="Vietnam Airlines Logo" class="max-h-[82px] w-auto object-contain">
+         </div>
+
+      <!-- 2. TITLE & PREPARED INFO ROW -->
+      <div class="relative flex items-start justify-center mb-5 min-h-[48px]">
+        <!-- Center Title -->
+        <div class="text-center">
+          <h2 class="font-sans-manifest font-bold text-[19px] leading-tight text-black tracking-tight">Air Cargo Manifest</h2>
+          <p class="font-sans-manifest text-[10.5px] text-black mt-0.5">I.C.A.O. Annex 9, Appendix 3</p>
+        </div>
+
+        <!-- Right Prepared Info Block -->
+        <div class="absolute right-0 top-0 font-sans-manifest text-[10px] leading-[1.45] text-black">
+          <table class="border-collapse">
+            <tbody><tr>
+              <td class="pr-3 whitespace-nowrap">Date Prepared:</td>
+              <td class="whitespace-nowrap">
+                <span class="editable-field" contenteditable="true" id="meta-date-prepared">22-Dec-2026&nbsp;&nbsp;13:28</span>
+              </td>
+            </tr>
+            <tr>
+              <td class="pr-3 whitespace-nowrap">Page:</td>
+              <td>
+                <span class="editable-field" contenteditable="true" id="meta-page">1</span>
+              </td>
+            </tr>
+            <tr>
+              <td class="pr-3 whitespace-nowrap">Prepared by :</td>
+              <td>
+                <span class="editable-field" contenteditable="true" id="meta-prepared-by">PQC003</span>
+              </td>
+            </tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <!-- 3. FLIGHT & MANIFEST METADATA SECTION (BORDERLESS) -->
+      <div class="font-sans-manifest text-[11px] leading-[1.55] text-black mb-2">
+        <!-- Row 1 -->
+        <div class="flex items-baseline">
+          <div class="w-[62%] flex items-baseline">
+            <span class="w-[125px] shrink-0">Owner or Operator:</span>
+            <span class="font-bold editable-field" contenteditable="true" id="info-operator">Vietnam Airlines</span>
+          </div>
+          <div class="w-[38%] flex items-baseline">
+            <span class="w-[82px] shrink-0">Manifest No:</span>
+            <span class="editable-field flex-1 min-h-[14px]" contenteditable="true" id="meta-manifest-no"></span>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="flex items-baseline mt-0.5">
+          <div class="w-[62%] flex items-baseline">
+            <span class="w-[125px] shrink-0">Registration:</span>
+            <span class="editable-field" contenteditable="true" id="info-registration">VNA612</span>
+          </div>
+          <div class="w-[38%] flex items-baseline">
+            <span class="w-[82px] shrink-0">Customs Ref:</span>
+            <span class="editable-field flex-1 min-h-[14px]" contenteditable="true" id="meta-customs-ref"></span>
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="flex items-baseline mt-0.5 flex-wrap">
+          <span class="w-[125px] shrink-0">Point of Loading:</span>
+          <span class="font-semibold text-[15px] leading-none mr-4 editable-field" contenteditable="true" id="info-pol">PQC</span>
+          <span class="mr-3">Flight No./Date:</span>
+          <span class="font-bold text-[15px] leading-none mr-4 editable-field" contenteditable="true" id="info-flight-date">VN&nbsp;&nbsp;1238&nbsp;&nbsp;22-Dec-2026</span>
+          <span class="mr-3">Point of Unloading:</span>
+          <span class="font-bold text-[15px] leading-none editable-field" contenteditable="true" id="info-pou">HAN</span>
+        </div>
+
+        <!-- Row 4: STD centered under Flight No./Date -->
+        <div class="flex justify-center mt-1 pr-6">
+          <span class="mr-2">STD:</span>
+          <span class="editable-field" contenteditable="true" id="info-std">14:05</span>
+        </div>
+      </div>
+
+      <!-- 4. CARGO TABLE -->
+      <table class="cargo-table mt-1" id="cargo-table">
+        <thead>
+          <tr>
+            <th style="width: 15.5%;">AIR WAYBILL</th>
+            <th style="width: 10.5%;">PIECES</th>
+            <th style="width: 13%;">WEIGHT</th>
+            <th style="width: 28%;">NATURE OF GOODS</th>
+            <th style="width: 14%;">OPERATOR</th>
+            <th style="width: 5.5%;">P</th>
+            <th style="width: 13.5%;">OFFICIAL USE</th>
+          </tr>
+        </thead>
+        <tbody id="cargo-tbody"><tr class="font-serif-manifest text-[13px] font-bold text-black">
+            <td colspan="7" class="pt-2.5 pb-1.5">
+              <div class="flex items-center justify-between">
+                <span class="editable-field tracking-wide" contenteditable="true" oninput="updateField(0, 'uldNo', this.innerText)">AKH32029VN</span>
+                <button onclick="deleteRow(0)" title="Xóa ULD này" class="no-print row-delete-btn text-red-600 hover:text-red-800 font-sans-manifest text-[11px] font-medium px-1.5 py-0.5 rounded hover:bg-red-50 cursor-pointer">
+                  × Xóa ULD
+                </button>
+              </div>
+            </td>
+          </tr><tr class="awb-row font-serif-manifest text-[12px] text-black">
+            <td class="whitespace-nowrap">
+              <span class="editable-field" contenteditable="true" oninput="updateField(1, 'awbNo', this.innerText)">738-09178956</span>
+            </td>
+            <td class="whitespace-nowrap">
+              <span class="editable-field" contenteditable="true" oninput="updateAwbPieces(1, this.innerText)">6 / 6</span>
+            </td>
+            <td class="whitespace-nowrap">
+              <span class="editable-field" contenteditable="true" onblur="formatWeightCell(1, this)" oninput="updateAwbWeight(1, this.innerText)">237</span>
+            </td>
+            <td>
+              <span class="editable-field" contenteditable="true" oninput="updateField(1, 'nature', this.innerText)">FROZEN SEAFOOD PQC-HAN</span>
+            </td>
+            <td class="whitespace-nowrap">
+              <span class="editable-field" contenteditable="true" oninput="updateField(1, 'operator', this.innerText)">SPC-SGN</span>
+            </td>
+            <td>
+              <span class="editable-field" contenteditable="true" oninput="updateField(1, 'pCol', this.innerText)">U</span>
+            </td>
+            <td>
+              <div class="flex items-center justify-between gap-1">
+                <span class="editable-field text-[10.5px] uppercase" contenteditable="true" oninput="updateField(1, 'officialUse', this.innerText)">ECC</span>
+                <button onclick="deleteRow(1)" title="Xóa AWB này" class="no-print row-delete-btn text-red-600 hover:text-red-800 font-sans-manifest text-[13px] leading-none font-bold px-1 rounded hover:bg-red-50 cursor-pointer">
+                  ×
+                </button>
+              </div>
+            </td>
+          </tr><tr class="subtotal-row font-serif-manifest text-[12px] text-black">
+          <td></td>
+          <td class="pt-0.5">
+            <span class="subtotal-line text-left">6</span>
+          </td>
+          <td class="pt-0.5 whitespace-nowrap">
+            <span class="subtotal-line text-left">237.0</span>&nbsp;&nbsp;kg
+          </td>
+          <td colspan="4"></td>
+        </tr></tbody>
+      </table>
+
+      <!-- 5. GRAND TOTAL ROW (spaced well below subtotal) -->
+      <div class="font-serif-manifest text-[13px] text-black mt-10 flex items-baseline">
+        <div class="w-[15.5%]">Total:</div>
+        <div class="w-[10.5%]">
+          <span id="total-pieces-display">6</span>Pcs
+        </div>
+        <div class="w-[26%]">
+          <span id="total-weight-display">237.0</span>&nbsp;&nbsp;kg
+        </div>
+        <div class="flex-1 flex items-baseline">
+          <span class="mr-8">Total No. of AWB's:</span>
+          <span id="total-awb-display">1</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="no-print fixed bottom-5 right-5 bg-slate-900 text-white text-xs px-4 py-2 rounded-lg shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+    Đã cập nhật
+  </div>
+
+  <script>
+    // Default data matching CM1238.pdf exactly
+    const DEFAULT_DATA = {
+      brandName: "Vietnam Airlines",
+      datePrepared: "22-Dec-2026\u00A0\u00A013:28",
+      page: "1",
+      preparedBy: "PQC003",
+      operator: "Vietnam Airlines",
+      manifestNo: "",
+      registration: "VNA612",
+      customsRef: "",
+      pol: "PQC",
+      flightDate: "VN\u00A0\u00A01238\u00A0\u00A022-Dec-2026",
+      pou: "HAN",
+      std: "14:05",
+      rows: [
+        {
+          type: "uld",
+          uldNo: "AKH32029VN"
+        },
+        {
+          type: "awb",
+          awbNo: "738-09178956",
+          piecesDisplay: "6 / 6",
+          weight: 236.0,
+          nature: "FROZEN SEAFOOD PQC-HAN",
+          operator: "SPC-SGN",
+          pCol: "U",
+          officialUse: "ECC"
+        }
+      ]
+    };
+
+    let manifestRows = JSON.parse(JSON.stringify(DEFAULT_DATA.rows));
+
+    // Non-intrusive toast message
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      setTimeout(() => toast.classList.add("opacity-0"), 1800);
+    }
+
+    // Parse first integer from pieces string like "6 / 6" or "6"
+    function parsePiecesCount(str) {
+      const clean = (str || "").trim();
+      if (!clean) return 0;
+      const firstPart = clean.split("/")[0].replace(/[^0-9]/g, "");
+      return parseInt(firstPart, 10) || 0;
+    }
+
+    // Parse float weight from string like "236.0"
+    function parseWeightValue(str) {
+      const clean = (str || "").replace(/[^0-9.,]/g, "").replace(",", ".");
+      return parseFloat(clean) || 0;
+    }
+
+    // Render cargo table body with ULD headers, AWB rows, and short-underlined ULD subtotals
+    function renderTable() {
+      const tbody = document.getElementById("cargo-tbody");
+      tbody.innerHTML = "";
+
+      let grandPieces = 0;
+      let grandWeight = 0;
+      let awbCount = 0;
+
+      let groupPieces = 0;
+      let groupWeight = 0;
+      let hasAwbsInCurrentGroup = false;
+
+      const appendSubtotalRow = (pcs, wt) => {
+        const tr = document.createElement("tr");
+        tr.className = "subtotal-row font-serif-manifest text-[12px] text-black";
+        tr.innerHTML = `
+          <td></td>
+          <td class="pt-0.5">
+            <span class="subtotal-line text-left">${pcs}</span>
+          </td>
+          <td class="pt-0.5 whitespace-nowrap">
+            <span class="subtotal-line text-left">${wt.toFixed(1)}</span>&nbsp;&nbsp;kg
+          </td>
+          <td colspan="4"></td>
+        `;
+        tbody.appendChild(tr);
+      };
+
+      manifestRows.forEach((row, index) => {
+        if (row.type === "uld") {
+          if (hasAwbsInCurrentGroup) {
+            appendSubtotalRow(groupPieces, groupWeight);
+          }
+          groupPieces = 0;
+          groupWeight = 0;
+          hasAwbsInCurrentGroup = false;
+
+          const tr = document.createElement("tr");
+          tr.className = "font-serif-manifest text-[13px] font-bold text-black";
+          tr.innerHTML = `
+            <td colspan="7" class="pt-2.5 pb-1.5">
+              <div class="flex items-center justify-between">
+                <span class="editable-field tracking-wide" contenteditable="true"
+                      oninput="updateField(${index}, 'uldNo', this.innerText)">${row.uldNo}</span>
+                <button onclick="deleteRow(${index})" title="Xóa ULD này"
+                        class="no-print row-delete-btn text-red-600 hover:text-red-800 font-sans-manifest text-[11px] font-medium px-1.5 py-0.5 rounded hover:bg-red-50 cursor-pointer">
+                  × Xóa ULD
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        } else if (row.type === "awb") {
+          const pcs = parsePiecesCount(row.piecesDisplay);
+          const wt = Number(row.weight) || 0;
+
+          groupPieces += pcs;
+          groupWeight += wt;
+          grandPieces += pcs;
+          grandWeight += wt;
+          awbCount += 1;
+          hasAwbsInCurrentGroup = true;
+
+          const tr = document.createElement("tr");
+          tr.className = "awb-row font-serif-manifest text-[12px] text-black";
+          tr.innerHTML = `
+            <td class="whitespace-nowrap">
+              <span class="editable-field" contenteditable="true"
+                    oninput="updateField(${index}, 'awbNo', this.innerText)">${row.awbNo}</span>
+            </td>
+            <td class="whitespace-nowrap">
+              <span class="editable-field" contenteditable="true"
+                    oninput="updateAwbPieces(${index}, this.innerText)">${row.piecesDisplay}</span>
+            </td>
+            <td class="whitespace-nowrap">
+              <span class="editable-field" contenteditable="true"
+                    onblur="formatWeightCell(${index}, this)"
+                    oninput="updateAwbWeight(${index}, this.innerText)">${wt.toFixed(1)}</span>
+            </td>
+            <td>
+              <span class="editable-field" contenteditable="true"
+                    oninput="updateField(${index}, 'nature', this.innerText)">${row.nature}</span>
+            </td>
+            <td class="whitespace-nowrap">
+              <span class="editable-field" contenteditable="true"
+                    oninput="updateField(${index}, 'operator', this.innerText)">${row.operator}</span>
+            </td>
+            <td>
+              <span class="editable-field" contenteditable="true"
+                    oninput="updateField(${index}, 'pCol', this.innerText)">${row.pCol}</span>
+            </td>
+            <td>
+              <div class="flex items-center justify-between gap-1">
+                <span class="editable-field text-[10.5px] uppercase" contenteditable="true"
+                      oninput="updateField(${index}, 'officialUse', this.innerText)">${row.officialUse}</span>
+                <button onclick="deleteRow(${index})" title="Xóa AWB này"
+                        class="no-print row-delete-btn text-red-600 hover:text-red-800 font-sans-manifest text-[13px] leading-none font-bold px-1 rounded hover:bg-red-50 cursor-pointer">
+                  ×
+                </button>
+              </div>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        }
+      });
+
+      if (hasAwbsInCurrentGroup) {
+        appendSubtotalRow(groupPieces, groupWeight);
+      }
+
+      document.getElementById("total-pieces-display").textContent = grandPieces;
+      document.getElementById("total-weight-display").textContent = grandWeight.toFixed(1);
+      document.getElementById("total-awb-display").textContent = awbCount;
+    }
+
+    function updateField(index, field, value) {
+      if (manifestRows[index]) {
+        manifestRows[index][field] = value;
+      }
+    }
+
+    function updateAwbPieces(index, value) {
+      if (manifestRows[index]) {
+        manifestRows[index].piecesDisplay = value;
+        recalculateTotalsOnly();
+      }
+    }
+
+    function updateAwbWeight(index, value) {
+      if (manifestRows[index]) {
+        manifestRows[index].weight = parseWeightValue(value);
+        recalculateTotalsOnly();
+      }
+    }
+
+    function formatWeightCell(index, el) {
+      const val = parseWeightValue(el.innerText);
+      manifestRows[index].weight = val;
+      el.innerText = val.toFixed(1);
+      recalculateTotalsOnly();
+    }
+
+    // Recalculate ULD subtotals and Grand Total without losing cursor focus
+    function recalculateTotalsOnly() {
+      let grandPieces = 0;
+      let grandWeight = 0;
+      let awbCount = 0;
+
+      const groups = [];
+      let currentGroup = { pcs: 0, wt: 0, hasAwbs: false };
+
+      manifestRows.forEach(row => {
+        if (row.type === "uld") {
+          if (currentGroup.hasAwbs) groups.push(currentGroup);
+          currentGroup = { pcs: 0, wt: 0, hasAwbs: false };
+        } else if (row.type === "awb") {
+          const pcs = parsePiecesCount(row.piecesDisplay);
+          const wt = Number(row.weight) || 0;
+          currentGroup.pcs += pcs;
+          currentGroup.wt += wt;
+          currentGroup.hasAwbs = true;
+
+          grandPieces += pcs;
+          grandWeight += wt;
+          awbCount += 1;
+        }
+      });
+      if (currentGroup.hasAwbs) groups.push(currentGroup);
+
+      const subtotalRows = document.querySelectorAll(".subtotal-row");
+      subtotalRows.forEach((tr, i) => {
+        if (groups[i]) {
+          const spans = tr.querySelectorAll(".subtotal-line");
+          if (spans.length >= 2) {
+            spans[0].textContent = groups[i].pcs;
+            spans[1].textContent = groups[i].wt.toFixed(1);
+          }
+        }
+      });
+
+      document.getElementById("total-pieces-display").textContent = grandPieces;
+      document.getElementById("total-weight-display").textContent = grandWeight.toFixed(1);
+      document.getElementById("total-awb-display").textContent = awbCount;
+    }
+
+    function addAwbRow() {
+      manifestRows.push({
+        type: "awb",
+        awbNo: "738-00000000",
+        piecesDisplay: "1 / 1",
+        weight: 0.0,
+        nature: "GENERAL CARGO PQC-HAN",
+        operator: "SPC-SGN",
+        pCol: "U",
+        officialUse: "ECC"
+      });
+      renderTable();
+      showToast("Đã thêm 1 dòng AWB mới");
+    }
+
+    function addUldSection() {
+      manifestRows.push({
+        type: "uld",
+        uldNo: "AKH00000VN"
+      });
+      renderTable();
+      showToast("Đã thêm 1 ULD mới");
+    }
+
+    function deleteRow(index) {
+      manifestRows.splice(index, 1);
+      renderTable();
+      showToast("Đã xóa dòng");
+    }
+
+    function resetToDefault() {
+      document.getElementById("brand-name").innerText = DEFAULT_DATA.brandName;
+      document.getElementById("meta-date-prepared").innerText = DEFAULT_DATA.datePrepared;
+      document.getElementById("meta-page").innerText = DEFAULT_DATA.page;
+      document.getElementById("meta-prepared-by").innerText = DEFAULT_DATA.preparedBy;
+      document.getElementById("info-operator").innerText = DEFAULT_DATA.operator;
+      document.getElementById("meta-manifest-no").innerText = DEFAULT_DATA.manifestNo;
+      document.getElementById("info-registration").innerText = DEFAULT_DATA.registration;
+      document.getElementById("meta-customs-ref").innerText = DEFAULT_DATA.customsRef;
+      document.getElementById("info-pol").innerText = DEFAULT_DATA.pol;
+      document.getElementById("info-flight-date").innerText = DEFAULT_DATA.flightDate;
+      document.getElementById("info-pou").innerText = DEFAULT_DATA.pou;
+      document.getElementById("info-std").innerText = DEFAULT_DATA.std;
+
+      manifestRows = JSON.parse(JSON.stringify(DEFAULT_DATA.rows));
+      renderTable();
+      showToast("Đã đặt lại mặc định CM1238");
+    }
+
+    window.addEventListener("DOMContentLoaded", renderTable);
+  </script>
+
+</body>
+</html>
+
+
