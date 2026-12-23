@@ -2130,6 +2130,13 @@ async function deleteAttachmentFile(index) {
         ? json.files
         : currentAttFiles.filter((_, idx) => idx !== index);
 
+      // Đồng bộ lại biến tạm nếu dòng đang chọn chính là chuyến bay này
+      if (typeof selectedRowId !== "undefined" && String(selectedRowId) === String(currentAttFlightId)) {
+        const nextAttVal = currentAttFiles.length > 0 ? JSON.stringify(currentAttFiles) : "";
+        if (typeof selectedAttFile !== "undefined") selectedAttFile = nextAttVal;
+        if (typeof selectedRowData !== "undefined" && selectedRowData) selectedRowData[24] = nextAttVal;
+      }
+
       renderAttachmentsList();
       if (statusEl) statusEl.innerText = `✅ Đã xoá tệp "${fileName}".`;
       if (typeof loadData === "function") loadData();
@@ -2144,6 +2151,7 @@ async function deleteAttachmentFile(index) {
     if (loading) loading.style.display = "none";
   }
 }
+
 
 
 // Download tệp về máy
@@ -4284,15 +4292,25 @@ document.addEventListener('click', function(event) {
 document.getElementById("details").addEventListener("input", function(){
   this.value = this.value.toUpperCase();
 });
+let selectedAttFile = "";
+
 function selectRow(row){
   selectedRowId = row[0];
   selectedRowData = row;
+
+  // Lấy lại giá trị ATTFILE nếu có (tìm theo header ATTFILE nếu có bảng header)
+  selectedAttFile = "";
+  if (typeof tableHeaders !== "undefined" && Array.isArray(tableHeaders)) {
+    const attIdx = tableHeaders.findIndex(h => String(h).trim().toUpperCase() === "ATTFILE");
+    if (attIdx !== -1) {
+      selectedAttFile = row[attIdx] || "";
+    }
+  }
 
   // Bỏ chọn các dòng khác
   document.querySelectorAll("#table tr").forEach(tr=>{
     tr.classList.remove("selected-row");
   });
-
 
   // Tô xám dòng hiện tại
   const currentRow = document.getElementById("row-"+row[0]);
@@ -4319,35 +4337,36 @@ function selectRow(row){
   ldmPaxAdult = row[41] || "";
   ldmPaxChildren = row[42] || "";
   ldmPaxBaby = row[43] || "";
- ldmClassC = row[58] || "";
-	ldmBagDetails = row[59] || "";
+  ldmClassC = row[58] || "";
+  ldmBagDetails = row[59] || "";
 
   // Các trường text
- code1.value = row[19] || "";
- time1.value = row[20] || "";
- code2.value = row[21] || "";
- time2.value = row[22] || "";
- code3.value = row[56] || ""; // Giả định vị trí cột tiếp theo
- time3.value = row[57] || "";
+  code1.value = row[19] || "";
+  time1.value = row[20] || "";
+  code2.value = row[21] || "";
+  time2.value = row[22] || "";
+  code3.value = row[56] || ""; // Giả định vị trí cột tiếp theo
+  time3.value = row[57] || "";
   coor.value = row[23] || "";
   wnb.value = row[24] || "";
   config.value = row[25] || "";
-lotus.checked = String(row[26]).toUpperCase() === "TRUE";
-moplus.checked = String(row[27]).toUpperCase() === "TRUE";
-details.value = row[28] || "";
-adultCount.value = row[29] || "";
-childrenCount.value = row[30] || "";
-babyCount.value = row[31] || "";
-fuel.value = row[32] || "";
-payload.value = row[33] || "";
+  lotus.checked = String(row[26]).toUpperCase() === "TRUE";
+  moplus.checked = String(row[27]).toUpperCase() === "TRUE";
+  details.value = row[28] || "";
+  adultCount.value = row[29] || "";
+  childrenCount.value = row[30] || "";
+  babyCount.value = row[31] || "";
+  fuel.value = row[32] || "";
+  payload.value = row[33] || "";
+
   // 👉 hiển thị lại đại diện (nếu có trong data)
-if(row[34]){   // giả sử cột 34 là REP
-  selectedRep = row[34];
-  repBox.innerText = selectedRep;
-} else {
-  repBox.innerText = "Rep: ---";
-}
-checkMVAEnable();
+  if(row[34]){   // giả sử cột 34 là REP
+    selectedRep = row[34];
+    repBox.innerText = selectedRep;
+  } else {
+    repBox.innerText = "Rep: ---";
+  }
+  checkMVAEnable();
 }
 
 form.onsubmit = function(e){
@@ -4386,27 +4405,27 @@ form.onsubmit = function(e){
     fht: fht.value,
     pushback: pushback.value,
     takeoff: takeoff.value,
-    gt:gt,
-    delay:delay,
+    gt: gt,
+    delay: delay,
     code1: code1.value,
-time1: time1.value,
-code2: code2.value,
-time2: time2.value,
-code3: code3.value,
+    time1: time1.value,
+    code2: code2.value,
+    time2: time2.value,
+    code3: code3.value,
     time3: time3.value,
     coor: coor.value,
     wnb: wnb.value,
-  config: config.value,
-  lotus: lotus.checked,
-  moplus: moplus.checked,
-details: details.value,
-adult: adultCount.value,
-children: childrenCount.value,
-baby: babyCount.value,
-fuel: fuel.value,
-payload: payload.value,
+    config: config.value,
+    lotus: lotus.checked,
+    moplus: moplus.checked,
+    details: details.value,
+    adult: adultCount.value,
+    children: childrenCount.value,
+    baby: babyCount.value,
+    fuel: fuel.value,
+    payload: payload.value,
     rep: selectedRep,
-    action:"create"
+    action: "create"
   };
 
   fetch(API,{method:"POST",body:JSON.stringify(data)})
@@ -4414,7 +4433,8 @@ payload: payload.value,
     .then(resp=>{
       if(resp.status==="created"){ 
         alert("Thêm thành công!");
-        form.reset(); 
+        form.reset();
+        selectedAttFile = "";
         loadData(); 
       } else {
         alert("Thêm thất bại: " + (resp.error || ""));
@@ -4429,6 +4449,16 @@ document.getElementById("btnUpdate").onclick = function(){
   if(!selectedRowId){
     alert("Chưa chọn dòng để cập nhật!");
     return;
+  }
+
+  // Giữ lại dữ liệu ATTFILE hiện tại của dòng đang chọn
+  let currentAttToKeep = selectedAttFile || "";
+  if (
+    typeof currentAttFlightId !== "undefined" &&
+    String(currentAttFlightId) === String(selectedRowId) &&
+    Array.isArray(currentAttFiles)
+  ) {
+    currentAttToKeep = currentAttFiles.length > 0 ? JSON.stringify(currentAttFiles) : "";
   }
 
   const data = {
@@ -4464,16 +4494,19 @@ document.getElementById("btnUpdate").onclick = function(){
     adult: adultCount.value,
     children: childrenCount.value,
     baby: babyCount.value,
-    
+
     // Gửi dữ liệu PAX LDM (mới) sang GAS
     paxAdult: ldmPaxAdult,
     paxChildren: ldmPaxChildren,
     paxBaby: ldmPaxBaby,
 
     // BỔ SUNG LDM MỚI VÀO ĐÂY (Cột BG và BH):
-	      ldmClassC: ldmClassC,
+    ldmClassC: ldmClassC,
     ldmBagDetails: ldmBagDetails,
-    
+
+    // Giữ lại tệp đính kèm (cột ATTFILE)
+    attfile: currentAttToKeep,
+
     fuel: fuel.value,
     payload: payload.value,
     rep: selectedRep,
@@ -4484,6 +4517,7 @@ document.getElementById("btnUpdate").onclick = function(){
     .then(r => r.json())
     .then(resp => {
       if(resp.status === "updated"){ 
+        selectedAttFile = currentAttToKeep;
         loadData(); 
         alert("Cập nhật thành công!");
       } else {
@@ -4491,6 +4525,7 @@ document.getElementById("btnUpdate").onclick = function(){
       }
     });
 };
+
 
 
 // SAVE
