@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BIÊN BẢN BẤT THƯỜNG</title>
+    <title>Biên bản bất thường</title>
 
     <!-- Icon / Favicon -->
     <link rel="icon" type="image/png" href="https://votrungdung17-hue.github.io/fastandsmile.github.io/BBVV.png">
@@ -15,7 +15,6 @@
             margin: 0;
             padding: 0;
             -webkit-tap-highlight-color: transparent;
-            text-transform: uppercase; /* ĐÃ THÊM: Ép toàn bộ văn bản và chữ gõ vào thành VIẾT HOA */
         }
 
         body {
@@ -134,7 +133,6 @@
             font-size: 13px;
             outline: none;
             background-color: #fff;
-            text-transform: uppercase; /* Đảm bảo ô nhập liệu hiển thị chữ hoa */
         }
 
         .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
@@ -279,7 +277,6 @@
 
         #print-area {
             display: none;
-            text-transform: uppercase; /* Đảm bảo bản in PDF cũng viết hoa toàn bộ */
         }
 
         @media print {
@@ -311,8 +308,8 @@
 <body>
 
     <div class="header-bar">
-        <h1>BIÊN BẢN BẤT THƯỜNG (BM-CNVN-045)</h1>
-        <span class="save-status" id="save-status">✓ ĐÃ TỰ ĐỘNG LƯU</span>
+        <h1>Biên bản bất thường (BM-CNVN-045)</h1>
+        <span class="save-status" id="save-status">✓ Đã tự động lưu</span>
     </div>
 
     <div class="container">
@@ -320,109 +317,109 @@
             
             <div class="org-header">
                 <div class="org-name">
-                    TCT HÀNG KHÔNG VIỆT NAM<br>
-                    CHI NHÁNH KHU VỰC VIỆT NAM
+                    TCT Hàng không Việt Nam<br>
+                    Chi nhánh khu vực Việt Nam
                 </div>
             </div>
 
-            <div class="doc-title">BIÊN BẢN BẤT THƯỜNG</div>
+            <div class="doc-title">Biên bản bất thường</div>
 
-            <div class="section-title">THÔNG TIN SỰ VIỆC</div>
+            <div class="section-title">Thông tin sự việc</div>
             <div class="meta-grid">
                 <div class="form-group">
-                    <label>NGÀY XẢY RA:</label>
+                    <label>Ngày xảy ra:</label>
                     <input type="date" id="date-input" oninput="saveData()">
                 </div>
                 <div class="form-group">
-                    <label>THỜI GIAN (GIỜ/PHÚT):</label>
+                    <label>Thời gian (giờ/phút):</label>
                     <input type="time" id="time-input" oninput="saveData()">
                 </div>
             </div>
 
             <div class="form-group" style="margin-bottom: 12px;">
-                <label>ĐỊA ĐIỂM XẢY RA SỰ CỐ:</label>
-                <input type="text" id="location-input" placeholder="VD: CỬA KHỞI HÀNH, SÂN ĐỖ..." oninput="saveData()">
+                <label>Địa điểm xảy ra sự cố:</label>
+                <input type="text" id="location-input" placeholder="VD: Cửa khởi hành, sân đỗ bãi 9..." oninput="saveData()">
             </div>
 
-            <div class="section-title">THÀNH PHẦN THAM GIA (CÙNG NHAU LẬP BIÊN BẢN)</div>
+            <div class="section-title">Thành phần tham gia (cùng nhau lập biên bản)</div>
             
             <div class="meta-grid" style="margin-bottom: 8px;">
                 <div class="form-group">
-                    <label>1. ÔNG/BÀ (HỌ TÊN): </label>
-                    <input type="text" id="person-1" placeholder="NHẬP HỌ TÊN..." oninput="saveData()">
+                    <label>1. Ông/Bà (họ tên):</label>
+                    <input type="text" id="person-1" placeholder="Nhập họ tên..." oninput="saveData()">
                 </div>
                 <div class="form-group">
-                    <label>ĐẠI DIỆN: </label>
-                    <input type="text" id="rep-1" placeholder="VD: VNA / ĐƠN VỊ..." oninput="saveData()">
+                    <label>Đại diện:</label>
+                    <input type="text" id="rep-1" placeholder="VD: VNA / Đơn vị..." oninput="saveData()">
                 </div>
             </div>
 
             <div class="meta-grid" style="margin-bottom: 8px;">
                 <div class="form-group">
-                    <label>2. ÔNG/BÀ (HỌ TÊN):</label>
-                    <input type="text" id="person-2" placeholder="NHẬP HỌ TÊN..." oninput="saveData()">
+                    <label>2. Ông/Bà (họ tên):</label>
+                    <input type="text" id="person-2" placeholder="Nhập họ tên..." oninput="saveData()">
                 </div>
                 <div class="form-group">
-                    <label>ĐẠI DIỆN:</label>
-                    <input type="text" id="rep-2" placeholder="VD: BÊN LIÊN QUAN..." oninput="saveData()">
+                    <label>Đại diện:</label>
+                    <input type="text" id="rep-2" placeholder="VD: COOR / Bên liên quan..." oninput="saveData()">
                 </div>
             </div>
 
             <div class="meta-grid" style="margin-bottom: 8px;">
                 <div class="form-group">
-                    <label>3. ÔNG/BÀ (HỌ TÊN):</label>
-                    <input type="text" id="person-3" placeholder="NHẬP HỌ TÊN..." oninput="saveData()">
+                    <label>3. Ông/Bà (họ tên):</label>
+                    <input type="text" id="person-3" placeholder="Nhập họ tên..." oninput="saveData()">
                 </div>
                 <div class="form-group">
-                    <label>ĐẠI DIỆN:</label>
-                    <input type="text" id="rep-3" placeholder="VD: NGƯỜI LÀM CHỨNG..." oninput="saveData()">
+                    <label>Đại diện:</label>
+                    <input type="text" id="rep-3" placeholder="VD: Người làm chứng..." oninput="saveData()">
                 </div>
             </div>
 
-            <div class="section-title">NỘI DUNG XÁC NHẬN SỰ VIỆC</div>
+            <div class="section-title">Nội dung xác nhận sự việc</div>
             <div class="note-box">
-                <label>MÔ TẢ CHI TIẾT NỘI DUNG SỰ VIỆC:</label>
-                <textarea id="description-input" style="height: 120px;" placeholder="NHẬP CHI TIẾT DIỄN BIẾN SỰ VIỆC BẤT THƯỜNG XẢY RA..." oninput="saveData()"></textarea>
+                <label>Mô tả chi tiết nội dung sự việc:</label>
+                <textarea id="description-input" style="height: 120px;" placeholder="Nhập chi tiết diễn biến sự việc bất thường xảy ra..." oninput="saveData()"></textarea>
             </div>
 
             <div class="form-group" style="margin-top: 12px;">
-                <label>BIÊN BẢN NÀY LÀ BẢN ĐIỆN TỬ, ĐƯỢC LẬP CÓ SỰ CHỨNG KIẾN VÀ KÝ XÁC NHẬN CỦA ĐẠI DIỆN HỢP PHÁP CÁC BÊN LIÊN QUAN.</label>
+                <label>Biên bản này là bản điện tử, được lập có sự chứng kiến và ký xác nhận của đại diện hợp pháp các bên liên quan.</label>
             </div>
 
-            <div class="section-title">CHỮ KÝ CÁC BÊN</div>
+            <div class="section-title">Chữ ký các bên</div>
             <div class="signature-section">
                 <div class="sig-box">
-                    <div class="sig-title">ĐẠI DIỆN VNA</div>
+                    <div class="sig-title">Đại diện VNA</div>
                     <div class="sig-canvas-wrap" id="wrap-sig-1">
                         <canvas id="canvas-sig-1"></canvas>
                     </div>
-                    <input type="text" class="sig-name-input" id="name-sig-1" placeholder="HỌ VÀ TÊN..." oninput="saveData()">
+                    <input type="text" class="sig-name-input" id="name-sig-1" placeholder="Họ và tên..." oninput="saveData()">
                     <div class="sig-actions">
-                        <button class="btn-sm" onclick="clearSignature(1)">XÓA / KÝ LẠI</button>
+                        <button class="btn-sm" onclick="clearSignature(1)">Xóa / Ký lại</button>
                         <span id="sig-status-1" style="font-size: 11px; font-weight: bold; color: #10b981;"></span>
                     </div>
                 </div>
 
                 <div class="sig-box">
-                    <div class="sig-title">ĐẠI DIỆN CÁC BÊN LIÊN QUAN</div>
+                    <div class="sig-title">Đại diện các bên liên quan</div>
                     <div class="sig-canvas-wrap" id="wrap-sig-2">
                         <canvas id="canvas-sig-2"></canvas>
                     </div>
-                    <input type="text" class="sig-name-input" id="name-sig-2" placeholder="HỌ VÀ TÊN..." oninput="saveData()">
+                    <input type="text" class="sig-name-input" id="name-sig-2" placeholder="Họ và tên..." oninput="saveData()">
                     <div class="sig-actions">
-                        <button class="btn-sm" onclick="clearSignature(2)">XÓA / KÝ LẠI</button>
+                        <button class="btn-sm" onclick="clearSignature(2)">Xóa / Ký lại</button>
                         <span id="sig-status-2" style="font-size: 11px; font-weight: bold; color: #10b981;"></span>
                     </div>
                 </div>
 
                 <div class="sig-box">
-                    <div class="sig-title">NGƯỜI LÀM CHỨNG</div>
+                    <div class="sig-title">Người làm chứng</div>
                     <div class="sig-canvas-wrap" id="wrap-sig-3">
                         <canvas id="canvas-sig-3"></canvas>
                     </div>
-                    <input type="text" class="sig-name-input" id="name-sig-3" placeholder="HỌ VÀ TÊN..." oninput="saveData()">
+                    <input type="text" class="sig-name-input" id="name-sig-3" placeholder="Họ và tên..." oninput="saveData()">
                     <div class="sig-actions">
-                        <button class="btn-sm" onclick="clearSignature(3)">XÓA / KÝ LẠI</button>
+                        <button class="btn-sm" onclick="clearSignature(3)">Xóa / Ký lại</button>
                         <span id="sig-status-3" style="font-size: 11px; font-weight: bold; color: #10b981;"></span>
                     </div>
                 </div>
@@ -432,8 +429,8 @@
     </div>
 
     <div class="bottom-bar">
-        <button class="btn-secondary" onclick="resetForm()">LÀM MỚI</button>
-        <button class="btn-primary" onclick="exportToPDF()">XUẤT PDF / IN</button>
+        <button class="btn-secondary" onclick="resetForm()">Làm mới</button>
+        <button class="btn-primary" onclick="exportToPDF()">Xuất PDF / In</button>
     </div>
 
     <div id="print-area"></div>
@@ -469,7 +466,7 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(dataToSave));
             
             const statusEl = document.getElementById('save-status');
-            statusEl.innerText = "✓ ĐÃ TỰ ĐỘNG LƯU";
+            statusEl.innerText = "✓ Đã tự động lưu";
             statusEl.style.opacity = "1";
         }
 
@@ -504,7 +501,7 @@
                     }
                 }
             } catch (e) {
-                console.error("LỖI KHÔI PHỤC DỮ LIỆU:", e);
+                console.error("Lỗi khôi phục dữ liệu:", e);
             }
         }
 
@@ -515,7 +512,7 @@
             img.onload = function() {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                document.getElementById(`sig-status-${id}`).innerText = "✓ ĐÃ KÝ";
+                document.getElementById(`sig-status-${id}`).innerText = "✓ Đã ký";
             };
             img.src = dataUrl;
         }
@@ -568,7 +565,7 @@
                     isDrawing = false;
                     const url = canvas.toDataURL('image/png');
                     sigDataUrl[id] = url;
-                    document.getElementById(`sig-status-${id}`).innerText = "✓ ĐÃ KÝ";
+                    document.getElementById(`sig-status-${id}`).innerText = "✓ Đã ký";
                     saveData();
                 }
             }
@@ -598,7 +595,7 @@
         }
 
         function resetForm() {
-            if (confirm("LÀM MỚI SẼ XÓA HẾT TOÀN BỘ DỮ LIỆU ĐÃ LƯU. BẠN CÓ CHẮC CHẮN KHÔNG?")) {
+            if (confirm("Làm mới sẽ xóa hết toàn bộ dữ liệu đã lưu. Bạn có chắc chắn không?")) {
                 localStorage.removeItem(STORAGE_KEY);
                 location.reload();
             }
@@ -654,18 +651,18 @@
 
             const printContainer = document.getElementById('print-area');
             printContainer.innerHTML = `
-                <div style="font-family: 'Times New Roman', Times, serif; color: #000; width: 100%; box-sizing: border-box; font-size: 13pt; line-height: 1.5; padding: 0 5mm; text-transform: uppercase;">
+                <div style="font-family: 'Times New Roman', Times, serif; color: #000; width: 100%; box-sizing: border-box; font-size: 13pt; line-height: 1.5; padding: 0 5mm;">
                     
                     <!-- Header Table -->
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; text-transform: uppercase;" border="0">
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;" border="0">
                         <tr>
                             <td style="vertical-align: top; text-align: left; font-size: 11pt; color: #333;">
-                                TCT HÀNG KHÔNG VIỆT NAM<br>
-                                <b>CHI NHÁNH KHU VỰC VIỆT NAM</b>
+                                TCT Hàng không Việt Nam<br>
+                                <b>Chi nhánh khu vực Việt Nam</b>
                             </td>
                             <td style="vertical-align: top; text-align: right; font-size: 11pt; font-style: italic; color: #333;">
-                                MÃ SỐ: BM-CNVN-045<br>
-                                LẦN BAN HÀNH: 01
+                                Mã số: BM-CNVN-045<br>
+                                Lần ban hành: 01
                             </td>
                         </tr>
                     </table>
@@ -674,45 +671,45 @@
                     <div style="text-align: center; margin-bottom: 25px;">
                         <div style="font-weight: bold; font-size: 13pt;">CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
                         <div style="font-weight: bold; font-size: 13pt; margin-top: 2px;">
-                            <span style="border-bottom: 1px solid #000; padding-bottom: 1px;">ĐỘC LẬP - TỰ DO - HẠNH PHÚC</span>
+                            <span style="border-bottom: 1px solid #000; padding-bottom: 1px;">Độc lập - Tự do - Hạnh phúc</span>
                         </div>
-                        <div style="font-size: 18pt; font-weight: bold; margin-top: 22px;">BIÊN BẢN BẤT THƯỜNG</div>
+                        <div style="font-size: 18pt; font-weight: bold; margin-top: 22px;">Biên bản bất thường</div>
                     </div>
 
                     <!-- Nội dung thông tin -->
                     <div style="font-size: 13pt; line-height: 1.8;">
                         <div style="margin-bottom: 10px;">
-                            HÔM NAY, NGÀY <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${day}</span> 
-                            THÁNG <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${month}</span> 
-                            NĂM <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 45px; text-align: center;">${year}</span>, 
-                            VÀO HỒI <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 45px; text-align: center;">${hour}</span> 
-                            GIỜ <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${minute}</span>, 
-                            TẠI : <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 200px;">${location}</span>
+                            Hôm nay, ngày <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${day}</span> 
+                            tháng <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${month}</span> 
+                            năm <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 45px; text-align: center;">${year}</span>, 
+                            vào hồi <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 45px; text-align: center;">${hour}</span> 
+                            giờ <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 40px; text-align: center;">${minute}</span>, 
+                            tại: <span style="border-bottom: 1px dotted #000; display: inline-block; min-width: 200px;">${location}</span>
                         </div>
 
-                        <div style="margin-top: 12px; margin-bottom: 8px;">CHÚNG TÔI GỒM :</div>
+                        <div style="margin-top: 12px; margin-bottom: 8px;">Chúng tôi gồm:</div>
 
                         <div style="margin-left: 25px; margin-bottom: 6px;">
-                            1. ÔNG/BÀ <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${p1}</span> 
-                            ĐẠI DIỆN <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${r1}</span>
+                            1. Ông/Bà <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${p1}</span> 
+                            Đại diện: <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${r1}</span>
                         </div>
                         <div style="margin-left: 25px; margin-bottom: 6px;">
-                            2. ÔNG/BÀ <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${p2}</span> 
-                            ĐẠI DIỆN <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${r2}</span>
+                            2. Ông/Bà <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${p2}</span> 
+                            Đại diện: <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${r2}</span>
                         </div>
                         <div style="margin-left: 25px; margin-bottom: 6px;">
-                            3. ÔNG/BÀ <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${p3}</span> 
-                            ĐẠI DIỆN <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${r3}</span>
+                            3. Ông/Bà <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${p3}</span> 
+                            Đại diện: <span style="border-bottom: 1px dotted #000; display: inline-block; width: 220px;">${r3}</span>
                         </div>
 
-                        <div style="margin-top: 14px; margin-bottom: 10px;">CÙNG NHAU LẬP BIÊN BẢN XÁC NHẬN SỰ VIỆC SAU :</div>
+                        <div style="margin-top: 14px; margin-bottom: 10px;">Cùng nhau lập biên bản xác nhận sự việc sau:</div>
 
                         <div style="margin-bottom: 15px;">
                             ${linesHtml}
                         </div>
 
                         <div style="margin-top: 15px;">
-                            BIÊN BẢN NÀY LÀ BẢN ĐIỆN TỬ, ĐƯỢC LẬP CÓ SỰ CHỨNG KIẾN VÀ KÝ XÁC NHẬN CỦA ĐẠI DIỆN HỢP PHÁP CÁC BÊN LIÊN QUAN.
+                            Biên bản này được lập có sự chứng kiến và ký nhận của các bên liên quan.
                         </div>
                     </div>
 
@@ -721,17 +718,17 @@
                         <table style="width: 100%; border-collapse: collapse; text-align: center;" border="0">
                             <tr>
                                 <td style="width: 33.33%; vertical-align: top; font-weight: bold; font-size: 11pt;">
-                                    ĐẠI DIỆN VNA<br>
+                                    Đại diện VNA<br>
                                     ${sigImg1 ? `<img src="${sigImg1}" style="max-height: 70px; max-width: 100%; margin-top: 10px;"><br>` : '<div style="height:70px;"></div>'}
                                     <span style="font-size: 11pt; font-weight: normal;">${nameSig1}</span>
                                 </td>
                                 <td style="width: 33.33%; vertical-align: top; font-weight: bold; font-size: 11pt;">
-                                    ĐẠI DIỆN CÁC BÊN LIÊN QUAN<br>
+                                    Đại diện các bên liên quan<br>
                                     ${sigImg2 ? `<img src="${sigImg2}" style="max-height: 70px; max-width: 100%; margin-top: 10px;"><br>` : '<div style="height:70px;"></div>'}
                                     <span style="font-size: 11pt; font-weight: normal;">${nameSig2}</span>
                                 </td>
                                 <td style="width: 33.33%; vertical-align: top; font-weight: bold; font-size: 11pt;">
-                                    NGƯỜI LÀM CHỨNG<br>
+                                    Người làm chứng<br>
                                     ${sigImg3 ? `<img src="${sigImg3}" style="max-height: 70px; max-width: 100%; margin-top: 10px;"><br>` : '<div style="height:70px;"></div>'}
                                     <span style="font-size: 11pt; font-weight: normal;">${nameSig3}</span>
                                 </td>
@@ -745,7 +742,7 @@
             try {
                 window.print();
             } catch (e) {
-                alert("TRÌNH DUYỆT KHÔNG CHO PHÉP TỰ ĐỘNG MỞ HỘP THOẠI IN. BẠN VUI LÒNG NHẤN TỔ HỢP PHÍM CTRL + P (HOẶC CMD + P TRÊN MAC) ĐỂ IN/XUẤT PDF.");
+                alert("Trình duyệt không cho phép tự động mở hộp thoại in. Bạn vui lòng nhấn tổ hợp phím Ctrl + P (hoặc Cmd + P trên Mac) để in/xuất PDF.");
             }
         }
 
