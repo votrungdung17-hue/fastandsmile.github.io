@@ -1198,8 +1198,8 @@ button:disabled{
   <!-- HÀNG 1: COOR + W&B -->
   <div class="doc-row-2">
     <div>
-      <label for="coor">COOR</label>
-    <input id="coor" class="uppercase">
+     <label for="coor">BOB</label>
+<input id="coor" type="text" placeholder="HH:MM" pattern="[0-2][0-9]:[0-5][0-9]">
     </div>
 
     <div>
@@ -2223,7 +2223,7 @@ function escapeAttHtml(str) {
 
 </form>
 
-<table id="table"><tbody><tr><th>DATE</th><th>A/C REG</th><th>ARR FLIGHT</th><th>FROM</th><th>STA</th><th>ETA</th><th>LANDING</th><th>ATA</th><th>DEP FLIGHT</th><th>TO</th><th>STD</th><th>ETD</th><th>ATD</th><th>FHT</th><th>PUSHBACK</th><th>TAKEOFF</th><th>GT</th><th>DELAY TIME</th><th>CODE1</th><th>TIME1</th><th>CODE2</th><th>TIME2</th><th>CODE3</th><th>TIME3</th><th>COOR</th><th>W&amp;B</th><th>CONFIG</th><th>LOTUS</th><th>MOPLUS</th></tr></tbody></table>
+<table id="table"><tbody><tr><th>DATE</th><th>A/C REG</th><th>ARR FLIGHT</th><th>FROM</th><th>STA</th><th>ETA</th><th>LANDING</th><th>ATA</th><th>DEP FLIGHT</th><th>TO</th><th>STD</th><th>ETD</th><th>ATD</th><th>FHT</th><th>PUSHBACK</th><th>TAKEOFF</th><th>GT</th><th>DELAY TIME</th><th>CODE1</th><th>TIME1</th><th>CODE2</th><th>TIME2</th><th>CODE3</th><th>TIME3</th><th>BOB</th><th>ATTFILE</th><th>CONFIG</th><th>LOTUS</th><th>MOPLUS</th></tr></tbody></table>
 <button type="button" id="mvaBtn">MVA</button>
 <button type="button" id="mvdBtn">MVD</button>
 <button type="button" id="occBtn">OCC</button>
@@ -4031,7 +4031,7 @@ function formatTimeForInput(val){
   // Gắn sự kiện cho tất cả ô nhập giờ
  document.addEventListener("DOMContentLoaded", function(){
 
-  document.querySelectorAll('#sta, #eta, #landing, #ata, #std, #etd, #atd, #fht, #pushback, #takeoff')
+  document.querySelectorAll('#sta, #eta, #landing, #ata, #std, #etd, #atd, #fht, #pushback, #takeoff, #coor')
     .forEach(el => {
       el.addEventListener('input', () => autoFormatTime(el));
     });
@@ -4085,7 +4085,7 @@ function loadData(){
       let html = "<tr>";
       html += "<th>DATE</th><th>A/C REG</th><th>ARR FLIGHT</th><th>FROM</th><th>STA</th><th>ETA</th><th>LANDING</th><th>ATA</th>";
       html += "<th>DEP FLIGHT</th><th>TO</th><th>STD</th><th>ETD</th><th>ATD</th><th>FHT</th><th>PUSHBACK</th><th>TAKEOFF</th>";
-      html += "<th>GT</th><th>DELAY TIME</th><th>CODE1</th><th>TIME1</th><th>CODE2</th><th>TIME2</th><th>CODE3</th><th>TIME3</th><th>COOR</th><th>ATTFILE</th>";
+      html += "<th>GT</th><th>DELAY TIME</th><th>CODE1</th><th>TIME1</th><th>CODE2</th><th>TIME2</th><th>CODE3</th><th>TIME3</th><th>BOB</th><th>ATTFILE</th>";
       html += "<th>CONFIG</th><th>LOTUS</th><th>MOPLUS</th></tr>";
 
       data.slice(1).forEach(row=>{
