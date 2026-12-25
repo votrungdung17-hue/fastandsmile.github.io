@@ -2980,33 +2980,7 @@ function escapeAttHtml(str) {
     🤖 Câu trả lời F&S sẽ xuất hiện tại đây...
   </div>
 </fieldset>
-  <!-- 📊 WRAPPER -->
-<div class="chart-wrapper">
-
-  <!-- W&B -->
-  <div class="main-box chart-panel">
-    <div class="section-header">
-      📊 W&B STATISTIC
-    </div>
-
-    <div class="chart-box">
-      <canvas id="wbChart"></canvas>
-    </div>
-  </div>
-</div>
-  <!-- COOR -->
-  <div class="main-box chart-panel">
-    <div class="section-header">
-      📊 COOR STATISTIC
-    </div>
-
-    <div class="chart-box">
-      <canvas id="coorChart"></canvas>
-    </div>
-  </div>
-
-
-<!-- STYLE TỐI ƯU CHO BẢNG 12 THÁNG -->
+ <!-- STYLE TỐI ƯU CHO BẢNG 12 THÁNG -->
 <style>
   .osp-otp-container {
     display: flex;
@@ -5872,92 +5846,7 @@ function closeDetailModal() {
   renderIrregView(currentIrregText);
 //const API = "https://script.google.com/macros/s/AKfycbw6v-LOIgjPnfCk3xbQUB6zo0M95dUG9lkqLMMZgI5QdCSQgD7s9SW4rOiaX-io2V6I/exec";
 
-fetch(API + "?type=wbchart&t=" + Date.now())
-.then(r => r.json())
-.then(res => {
 
-  const map = res.data;
-
-  // object -> array
-  let arr = Object.entries(map);
-
-  // sắp xếp giảm dần
-  arr.sort((a,b) => b[1] - a[1]);
-
-  const labels = arr.map(x => x[0]);
-  const values = arr.map(x => x[1]);
-
-  new Chart(document.getElementById("wbChart"), {
-
-    type: "bar",
-
-    data: {
-      labels: labels,
-
-      datasets: [{
-        label: "Số chuyến",
-        data: values,
-        borderWidth: 1
-      }]
-    },
-
-    options: {
-      responsive: true,
-     maintainAspectRatio: false,
-
-      scales: {
-        y: {
-          beginAtZero: true
-        }
-      }
-    }
-
-  });
-
-});
-// ===== COOR =====
-fetch(API + "?type=coorchart&t=" + Date.now())
-.then(r => r.json())
-.then(res => {
-
-  const map = res.data;
-
-  let arr = Object.entries(map);
-
-  arr.sort((a,b) => b[1] - a[1]);
-
-  const labels = arr.map(x => x[0]);
-  const values = arr.map(x => x[1]);
-
-  new Chart(document.getElementById("coorChart"), {
-
-    type: "bar",
-
-    data: {
-      labels: labels,
-
-      datasets: [{
-        label: "Số chuyến",
-        data: values,
-        backgroundColor: "#ff1744",
-        borderWidth: 1
-      }]
-    },
-
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-
-      scales: {
-        y: {
-          beginAtZero: true
-        }
-      }
-    }
-
-  });
-
-});
 
 // =========================================================================
 // 1. HÀM CHUYỂN TAB AN TOÀN TUYỆT ĐỐI (Tự động load Roster & Cargo khi đổi tab)
