@@ -292,17 +292,17 @@
             margin-top: 15px;
             max-height: 450px;
             overflow-y: auto;
-            overflow-x: hidden; /* Khóa thanh cuộn ngang */
+            overflow-x: hidden;
             border: 1px solid var(--border);
             border-radius: 6px;
         }
 
         table {
             width: 100%;
-            table-layout: fixed; /* Bắt buộc các cột tuân theo chiều rộng cố định */
+            table-layout: fixed;
             border-collapse: collapse;
-            font-size: 11px; /* Nhỏ chữ để vừa màn hình */
-            white-space: normal; /* Cho phép tự động xuống dòng */
+            font-size: 11px;
+            white-space: normal;
             word-wrap: break-word;
         }
 
@@ -323,17 +323,16 @@
             z-index: 2;
         }
 
-        /* Quy định tỷ lệ phần trăm cho từng cột */
-        th:nth-child(1), td:nth-child(1) { width: 4%; }  /* STT */
-        th:nth-child(2), td:nth-child(2) { width: 9%; }  /* NGÀY */
-        th:nth-child(3), td:nth-child(3) { width: 22%; text-align: left; } /* ĐỊA CHỈ */
-        th:nth-child(4), td:nth-child(4) { width: 7%; }  /* LƯỢT */
-        th:nth-child(5), td:nth-child(5) { width: 11%; } /* NGƯỜI GIAO */
-        th:nth-child(6), td:nth-child(6) { width: 9%; }  /* GIÁ TIỀN */
-        th:nth-child(7), td:nth-child(7) { width: 10%; } /* SỐ HÓA ĐƠN */
-        th:nth-child(8), td:nth-child(8) { width: 10%; } /* TÌNH TRẠNG TT */
-        th:nth-child(9), td:nth-child(9) { width: 9%; }  /* NGƯỜI LÀM HS */
-        th:nth-child(10), td:nth-child(10) { width: 9%; }/* TÌNH TRẠNG HS */
+        th:nth-child(1), td:nth-child(1) { width: 4%; }
+        th:nth-child(2), td:nth-child(2) { width: 9%; }
+        th:nth-child(3), td:nth-child(3) { width: 22%; text-align: left; }
+        th:nth-child(4), td:nth-child(4) { width: 7%; }
+        th:nth-child(5), td:nth-child(5) { width: 11%; }
+        th:nth-child(6), td:nth-child(6) { width: 9%; }
+        th:nth-child(7), td:nth-child(7) { width: 10%; }
+        th:nth-child(8), td:nth-child(8) { width: 10%; }
+        th:nth-child(9), td:nth-child(9) { width: 9%; }
+        th:nth-child(10), td:nth-child(10) { width: 9%; }
 
         tbody tr { cursor: pointer; transition: background-color 0.2s; }
         tbody tr:hover { background-color: #e8f0fe !important; }
@@ -449,10 +448,7 @@
                 <button type="submit" class="btn-submit" id="btnSubmit">GỬI DỮ LIỆU</button>
                 <button type="button" class="btn-cancel" id="btnCancel" onclick="resetFormState()">HỦY CẬP NHẬT</button>
             </div>
-            <!-- Nút EXPORT EXCEL -->
             <button type="button" class="btn-export" onclick="openExportModal()">EXPORT EXCEL</button>
-
-            <!-- NÚT BÁO CÁO DOANH THU -->
             <button type="button" class="btn-report" onclick="openReportDateModal()">BÁO CÁO DOANH THU</button>
         </div>
     </form>
@@ -522,9 +518,47 @@
 </div>
 
 <script>
+    // Thay bằng URL Web App của Google Apps Script sau khi Deploy
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw73s-cgX7vKlltsu_Qd-AreAzPTpGCs8TPDD-0_93gQRA88PxuGdSN6ZMd5zuWBuqTVg/exec";
+    const IS_IN_GAS = typeof google !== "undefined" && google.script && google.script.run;
+
     document.getElementById('ngay').valueAsDate = new Date();
     let currentRawData = [];
     const DRIVER_ROTATION = ["DUNG", "QUANG", "CUONG"];
+
+    function callBackend(action, args = {}) {
+        return new Promise((resolve, reject) => {
+            if (IS_IN_GAS) {
+                const orderedArgs = {
+                    getDataFromSheet: [],
+                    saveDataToSheet: [args.data],
+                    updateRowInSheet: [args.rowIndex, args.data],
+                    getReportDataByDateRange: [args.fromDateStr, args.toDateStr],
+                    getDataByDateRange: [args.fromDateStr, args.toDateStr]
+                }[action] || [];
+
+                google.script.run
+                    .withSuccessHandler(resolve)
+                    .withFailureHandler(reject)[action](...orderedArgs);
+                return;
+            }
+
+            fetch(GAS_WEB_APP_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action, ...args })
+            })
+                .then(res => {
+                    if (!res.ok) throw new Error("HTTP " + res.status);
+                    return res.json();
+                })
+                .then(json => {
+                    if (!json.ok) throw new Error(json.error || "Lỗi từ Google Apps Script");
+                    resolve(json.data);
+                })
+                .catch(reject);
+        });
+    }
 
     window.onload = function() {
         loadSheetData();
@@ -550,12 +584,12 @@
     }
 
     function loadSheetData() {
-        google.script.run
-            .withSuccessHandler(renderTable)
-            .withFailureHandler(function(err) {
-                document.getElementById('tableBody').innerHTML = `<tr><td colspan="10" class="loading" style="color:red;">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
-            })
-            .getDataFromSheet();
+        callBackend("getDataFromSheet")
+            .then(renderTable)
+            .catch(function(err) {
+                document.getElementById('tableBody').innerHTML =
+                    `<tr><td colspan="10" class="loading" style="color:red;">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
+            });
     }
 
     function formatStatusBadge(value) {
@@ -579,7 +613,7 @@
         currentRawData = data;
         const thead = document.getElementById('tableHead');
         const tbody = document.getElementById('tableBody');
-        
+
         thead.innerHTML = '';
         tbody.innerHTML = '';
 
@@ -605,7 +639,7 @@
 
             let row = document.createElement('tr');
             let rowHtml = '';
-            
+
             data[i].forEach((cell, colIndex) => {
                 if (colIndex === 7 || colIndex === 9) {
                     rowHtml += `<td>${formatStatusBadge(cell)}</td>`;
@@ -659,8 +693,8 @@
         btn.disabled = true;
         btn.innerText = 'Đang tính toán...';
 
-        google.script.run
-            .withSuccessHandler(function(res) {
+        callBackend("getReportDataByDateRange", { fromDateStr: fromDate, toDateStr: toDate })
+            .then(function(res) {
                 btn.disabled = false;
                 btn.innerText = 'XEM BÁO CÁO';
 
@@ -717,12 +751,11 @@
                 document.getElementById('reportResultBody').innerHTML = html;
                 document.getElementById('reportResultModal').style.display = 'flex';
             })
-            .withFailureHandler(function(err) {
+            .catch(function(err) {
                 btn.disabled = false;
                 btn.innerText = 'XEM BÁO CÁO';
                 alert('Lỗi tính báo cáo: ' + err.message);
-            })
-            .getReportDataByDateRange(fromDate, toDate);
+            });
     }
 
     /* Modal Export Excel Logic */
@@ -752,8 +785,8 @@
         btn.disabled = true;
         btn.innerText = 'Đang trích xuất...';
 
-        google.script.run
-            .withSuccessHandler(function(filteredData) {
+        callBackend("getDataByDateRange", { fromDateStr: fromDate, toDateStr: toDate })
+            .then(function(filteredData) {
                 btn.disabled = false;
                 btn.innerText = 'TẢI FILE EXCEL';
 
@@ -781,17 +814,15 @@
 
                     alert('Đã trích xuất thành công ' + (filteredData.length - 1) + ' dòng dữ liệu!');
                     closeExportModal();
-
                 } catch (e) {
                     alert('Lỗi tạo file Excel: ' + e.message);
                 }
             })
-            .withFailureHandler(function(err) {
+            .catch(function(err) {
                 btn.disabled = false;
                 btn.innerText = 'TẢI FILE EXCEL';
                 alert('Lỗi trích xuất dữ liệu từ Google Sheet: ' + err.message);
-            })
-            .getDataByDateRange(fromDate, toDate);
+            });
     }
 
     function autoSetNextSttAndDriver(data) {
@@ -829,7 +860,7 @@
 
         document.getElementById('editingRowIndex').value = sheetIndex;
         document.getElementById('stt').value = rowData[0] || '';
-        
+
         if (rowData[1]) {
             let d = new Date(rowData[1]);
             if (!isNaN(d.getTime())) {
@@ -895,32 +926,30 @@
 
         if (editingRowIndex !== '') {
             btn.innerText = 'Đang cập nhật...';
-            google.script.run
-                .withSuccessHandler(function() {
+            callBackend("updateRowInSheet", { rowIndex: parseInt(editingRowIndex), data: formData })
+                .then(function() {
                     alert('Cập nhật dữ liệu thành công!');
                     resetFormState();
                     btn.disabled = false;
                     loadSheetData();
                 })
-                .withFailureHandler(function(error) {
+                .catch(function(error) {
                     alert('Lỗi cập nhật: ' + error.message);
                     btn.disabled = false;
-                })
-                .updateRowInSheet(parseInt(editingRowIndex), formData);
+                });
         } else {
             btn.innerText = 'Đang lưu vào Sheet...';
-            google.script.run
-                .withSuccessHandler(function() {
+            callBackend("saveDataToSheet", { data: formData })
+                .then(function() {
                     alert('Đã lưu cuốc xe thành công!');
                     resetFormState();
                     btn.disabled = false;
                     loadSheetData();
                 })
-                .withFailureHandler(function(error) {
+                .catch(function(error) {
                     alert('Lỗi lưu dữ liệu: ' + error.message);
                     btn.disabled = false;
-                })
-                .saveDataToSheet(formData);
+                });
         }
     });
 </script>
