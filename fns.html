@@ -109,6 +109,109 @@
             border-color: #ced4da;
         }
 
+        /* Ô đính kèm hóa đơn trên form */
+        .invoice-picker-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            background: #fff;
+            min-height: 36px;
+            box-sizing: border-box;
+        }
+
+        .pin-btn {
+            border: none;
+            background: #e8f0fe;
+            color: var(--primary);
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            flex-shrink: 0;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .pin-btn:hover {
+            background: #d2e3fc;
+        }
+
+        .pin-btn.has-file {
+            background: #e6f4ea;
+            color: #137333;
+        }
+
+        .pin-btn.has-file:hover {
+            background: #ceead6;
+        }
+
+        .invoice-file-info {
+            font-size: 13px;
+            color: #3c4043;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .btn-clear-file {
+            border: none;
+            background: transparent;
+            color: var(--danger);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        /* Nút ghim trong bảng */
+        .cell-pin-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            flex-wrap: wrap;
+        }
+
+        .table-pin-btn {
+            border: 1px solid #dadce0;
+            background: #f8f9fa;
+            color: #3c4043;
+            border-radius: 4px;
+            padding: 2px 5px;
+            font-size: 12px;
+            line-height: 1.2;
+            cursor: pointer;
+        }
+
+        .table-pin-btn:hover {
+            background: #e8f0fe;
+            border-color: var(--primary);
+        }
+
+        .table-pin-btn.attached {
+            background: #e6f4ea;
+            border-color: #34a853;
+            color: #137333;
+            font-weight: 600;
+        }
+
+        .table-reupload-btn {
+            border: none;
+            background: transparent;
+            color: #1a73e8;
+            font-size: 10px;
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 0 2px;
+        }
+
         .btn-group {
             display: flex;
             flex-direction: column;
@@ -377,6 +480,9 @@
     <h2>NHẬP LIỆU CUỐC XE CHẠY</h2>
     <form id="tripForm">
         <input type="hidden" id="editingRowIndex" value="">
+        <input type="hidden" id="sohoadon" name="sohoadon" value="">
+        <input type="file" id="invoiceFileInput" style="display:none;" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">
+        <input type="file" id="rowInvoiceFileInput" style="display:none;" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">
 
         <div class="form-grid">
             <div class="form-group">
@@ -415,8 +521,12 @@
             </div>
 
             <div class="form-group">
-                <label for="sohoadon">SỐ HOÁ ĐƠN</label>
-                <input type="text" id="sohoadon" name="sohoadon" placeholder="Mã/Số hoá đơn...">
+                <label>ĐÍNH KÈM HOÁ ĐƠN</label>
+                <div class="invoice-picker-box">
+                    <button type="button" id="formPinBtn" class="pin-btn" title="Chọn file hoá đơn" onclick="triggerFormInvoiceUpload()">📎</button>
+                    <span id="formInvoiceLabel" class="invoice-file-info" onclick="handleFormInvoiceAction()" style="cursor:pointer;">Bấm ghim để chọn file...</span>
+                    <button type="button" id="btnClearFormInvoice" class="btn-clear-file" style="display:none;" onclick="clearFormInvoice()">Xóa</button>
+                </div>
             </div>
 
             <div class="form-group">
@@ -453,7 +563,7 @@
         </div>
     </form>
 
-    <h3>DANH SÁCH CUỐC XE ĐÃ NHẬP <small style="font-size:11px; font-weight:normal; color:#5f6368;">(Nhấp kép vào dòng để sửa)</small></h3>
+    <h3>DANH SÁCH CUỐC XE ĐÃ NHẬP <small style="font-size:11px; font-weight:normal; color:#5f6368;">(Bấm ghim để upload/tải hoá đơn • Nhấp kép vào dòng để sửa)</small></h3>
     <div class="table-container">
         <table id="dataTable">
             <thead id="tableHead"></thead>
@@ -518,12 +628,13 @@
 </div>
 
 <script>
-    // Thay bằng URL Web App của Google Apps Script sau khi Deploy
-    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw73s-cgX7vKlltsu_Qd-AreAzPTpGCs8TPDD-0_93gQRA88PxuGdSN6ZMd5zuWBuqTVg/exec";
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxr13A3SdejswkLNa1zuCpiMF2ZFrUk1WU6lbg36Wif_AutVNLviEMRTnQFhVmoiGjmEA/exec";
     const IS_IN_GAS = typeof google !== "undefined" && google.script && google.script.run;
 
     document.getElementById('ngay').valueAsDate = new Date();
     let currentRawData = [];
+    let pendingFormFile = null; // { fileName, mimeType, base64Data }
+    let targetRowIndexForUpload = null;
     const DRIVER_ROTATION = ["DUNG", "QUANG", "CUONG"];
 
     function callBackend(action, args = {}) {
@@ -534,7 +645,10 @@
                     saveDataToSheet: [args.data],
                     updateRowInSheet: [args.rowIndex, args.data],
                     getReportDataByDateRange: [args.fromDateStr, args.toDateStr],
-                    getDataByDateRange: [args.fromDateStr, args.toDateStr]
+                    getDataByDateRange: [args.fromDateStr, args.toDateStr],
+                    uploadInvoiceFile: [args],
+                    downloadInvoiceFile: [args.fileId],
+                    updateInvoiceCellInSheet: [args.rowIndex, args.storedValue]
                 }[action] || [];
 
                 google.script.run
@@ -560,8 +674,164 @@
         });
     }
 
+    function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const result = String(reader.result || "");
+                const commaIdx = result.indexOf(",");
+                const base64Data = commaIdx >= 0 ? result.slice(commaIdx + 1) : result;
+                resolve({
+                    fileName: file.name,
+                    mimeType: file.type || "application/octet-stream",
+                    base64Data
+                });
+            };
+            reader.onerror = () => reject(new Error("Không đọc được file."));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function parseInvoiceCell(rawVal) {
+        if (!rawVal) return { fileId: "", fileName: "" };
+        const str = String(rawVal).trim();
+        const pipeIdx = str.indexOf("|");
+        if (pipeIdx > 0) {
+            return {
+                fileId: str.slice(0, pipeIdx).trim(),
+                fileName: str.slice(pipeIdx + 1).trim() || "hoa_don"
+            };
+        }
+        return { fileId: "", fileName: str };
+    }
+
+    function updateFormInvoiceUI() {
+        const storedVal = document.getElementById('sohoadon').value;
+        const parsed = parseInvoiceCell(storedVal);
+        const pinBtn = document.getElementById('formPinBtn');
+        const label = document.getElementById('formInvoiceLabel');
+        const clearBtn = document.getElementById('btnClearFormInvoice');
+
+        if (pendingFormFile) {
+            pinBtn.classList.add('has-file');
+            pinBtn.title = "Đổi file hoá đơn";
+            label.textContent = "📎 " + pendingFormFile.fileName + " (chờ lưu)";
+            clearBtn.style.display = "inline-block";
+        } else if (parsed.fileId || parsed.fileName) {
+            pinBtn.classList.add('has-file');
+            pinBtn.title = parsed.fileId ? "Bấm để tải hoá đơn" : "Chọn file hoá đơn";
+            label.textContent = "📎 " + parsed.fileName;
+            clearBtn.style.display = "inline-block";
+        } else {
+            pinBtn.classList.remove('has-file');
+            pinBtn.title = "Chọn file hoá đơn";
+            label.textContent = "Bấm ghim để chọn file...";
+            clearBtn.style.display = "none";
+        }
+    }
+
+    function triggerFormInvoiceUpload() {
+        document.getElementById('invoiceFileInput').click();
+    }
+
+    function handleFormInvoiceAction() {
+        const parsed = parseInvoiceCell(document.getElementById('sohoadon').value);
+        if (!pendingFormFile && parsed.fileId) {
+            downloadInvoiceById(parsed.fileId, parsed.fileName);
+        } else {
+            triggerFormInvoiceUpload();
+        }
+    }
+
+    function clearFormInvoice() {
+        pendingFormFile = null;
+        document.getElementById('invoiceFileInput').value = "";
+        document.getElementById('sohoadon').value = "";
+        updateFormInvoiceUI();
+    }
+
+    document.getElementById('invoiceFileInput').addEventListener('change', async function(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+            pendingFormFile = await readFileAsBase64(file);
+            updateFormInvoiceUI();
+        } catch (err) {
+            alert("Lỗi đọc file: " + err.message);
+        }
+    });
+
+    async function downloadInvoiceById(fileId, fallbackName) {
+        try {
+            const fileObj = await callBackend("downloadInvoiceFile", { fileId });
+            const byteCharacters = atob(fileObj.base64Data);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            const blob = new Blob([byteArray], { type: fileObj.mimeType || "application/octet-stream" });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fileObj.fileName || fallbackName || "hoa_don";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (err) {
+            alert("Lỗi tải file hoá đơn: " + err.message);
+        }
+    }
+
+    function triggerRowInvoiceUpload(sheetRowIndex) {
+        targetRowIndexForUpload = sheetRowIndex;
+        document.getElementById('rowInvoiceFileInput').value = "";
+        document.getElementById('rowInvoiceFileInput').click();
+    }
+
+    document.getElementById('rowInvoiceFileInput').addEventListener('change', async function(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file || targetRowIndexForUpload === null) return;
+
+        const rowIdx = targetRowIndexForUpload;
+        targetRowIndexForUpload = null;
+
+        try {
+            const filePayload = await readFileAsBase64(file);
+            const uploaded = await callBackend("uploadInvoiceFile", filePayload);
+            await callBackend("updateInvoiceCellInSheet", {
+                rowIndex: rowIdx,
+                storedValue: uploaded.storedValue
+            });
+            alert("Đã đính kèm hoá đơn: " + uploaded.fileName);
+            loadSheetData();
+        } catch (err) {
+            alert("Lỗi đính kèm hoá đơn: " + err.message);
+        }
+    });
+
+    function renderInvoiceTableCell(cellValue, sheetRowIndex) {
+        const parsed = parseInvoiceCell(cellValue);
+        if (parsed.fileId) {
+            return `
+                <div class="cell-pin-wrap" onclick="event.stopPropagation();">
+                    <button type="button" class="table-pin-btn attached" title="Tải xuống: ${parsed.fileName}" onclick="downloadInvoiceById('${parsed.fileId}', '${parsed.fileName.replace(/'/g, "\\'")}')">📎</button>
+                    <button type="button" class="table-reupload-btn" title="Đổi file hoá đơn" onclick="triggerRowInvoiceUpload(${sheetRowIndex})">đổi</button>
+                </div>
+            `;
+        }
+        return `
+            <div class="cell-pin-wrap" onclick="event.stopPropagation();">
+                <button type="button" class="table-pin-btn" title="Đính kèm hoá đơn" onclick="triggerRowInvoiceUpload(${sheetRowIndex})">📎</button>
+            </div>
+        `;
+    }
+
     window.onload = function() {
         loadSheetData();
+        updateFormInvoiceUI();
     };
 
     function formatNonAccentUppercase(inputElement) {
@@ -628,8 +898,8 @@
         }
 
         let headerRow = '<tr>';
-        data[0].forEach(cell => {
-            headerRow += `<th>${cell}</th>`;
+        data[0].forEach((cell, idx) => {
+            headerRow += `<th>${idx === 6 ? 'HOÁ ĐƠN' : cell}</th>`;
         });
         headerRow += '</tr>';
         thead.innerHTML = headerRow;
@@ -641,7 +911,9 @@
             let rowHtml = '';
 
             data[i].forEach((cell, colIndex) => {
-                if (colIndex === 7 || colIndex === 9) {
+                if (colIndex === 6) {
+                    rowHtml += `<td>${renderInvoiceTableCell(cell, i)}</td>`;
+                } else if (colIndex === 7 || colIndex === 9) {
                     rowHtml += `<td>${formatStatusBadge(cell)}</td>`;
                 } else {
                     rowHtml += `<td>${cell}</td>`;
@@ -858,6 +1130,8 @@
         const rowData = currentRawData[sheetIndex];
         if (!rowData) return;
 
+        pendingFormFile = null;
+        document.getElementById('invoiceFileInput').value = "";
         document.getElementById('editingRowIndex').value = sheetIndex;
         document.getElementById('stt').value = rowData[0] || '';
 
@@ -881,6 +1155,7 @@
         document.getElementById('tinhtrang').value = rowData[7] || '';
         document.getElementById('nguoilamhoso').value = rowData[8] || '';
         document.getElementById('tinhtranghoso').value = rowData[9] || 'Chưa làm';
+        updateFormInvoiceUI();
 
         const btnSubmit = document.getElementById('btnSubmit');
         btnSubmit.innerText = 'CẬP NHẬT DỮ LIỆU';
@@ -891,9 +1166,13 @@
     }
 
     function resetFormState() {
+        pendingFormFile = null;
+        document.getElementById('invoiceFileInput').value = "";
         document.getElementById('editingRowIndex').value = '';
         document.getElementById('tripForm').reset();
+        document.getElementById('sohoadon').value = "";
         document.getElementById('ngay').valueAsDate = new Date();
+        updateFormInvoiceUI();
 
         const btnSubmit = document.getElementById('btnSubmit');
         btnSubmit.innerText = 'GỬI DỮ LIỆU';
@@ -903,53 +1182,52 @@
         autoSetNextSttAndDriver(currentRawData);
     }
 
-    document.getElementById('tripForm').addEventListener('submit', function(e) {
+    document.getElementById('tripForm').addEventListener('submit', async function(e) {
         e.preventDefault();
 
         const btn = document.getElementById('btnSubmit');
         const editingRowIndex = document.getElementById('editingRowIndex').value;
-
-        const formData = {
-            stt: document.getElementById('stt').value,
-            ngay: document.getElementById('ngay').value,
-            diachi: document.getElementById('diachi').value,
-            luot: document.getElementById('luot').value,
-            nguoigiao: document.getElementById('nguoigiao').value,
-            giatien: document.getElementById('giatien').value,
-            sohoadon: document.getElementById('sohoadon').value,
-            tinhtrang: document.getElementById('tinhtrang').value,
-            nguoilamhoso: document.getElementById('nguoilamhoso').value,
-            tinhtranghoso: document.getElementById('tinhtranghoso').value
-        };
-
         btn.disabled = true;
 
-        if (editingRowIndex !== '') {
-            btn.innerText = 'Đang cập nhật...';
-            callBackend("updateRowInSheet", { rowIndex: parseInt(editingRowIndex), data: formData })
-                .then(function() {
-                    alert('Cập nhật dữ liệu thành công!');
-                    resetFormState();
-                    btn.disabled = false;
-                    loadSheetData();
-                })
-                .catch(function(error) {
-                    alert('Lỗi cập nhật: ' + error.message);
-                    btn.disabled = false;
-                });
-        } else {
-            btn.innerText = 'Đang lưu vào Sheet...';
-            callBackend("saveDataToSheet", { data: formData })
-                .then(function() {
-                    alert('Đã lưu cuốc xe thành công!');
-                    resetFormState();
-                    btn.disabled = false;
-                    loadSheetData();
-                })
-                .catch(function(error) {
-                    alert('Lỗi lưu dữ liệu: ' + error.message);
-                    btn.disabled = false;
-                });
+        try {
+            let invoiceValue = document.getElementById('sohoadon').value;
+
+            if (pendingFormFile) {
+                btn.innerText = 'Đang tải hoá đơn...';
+                const uploaded = await callBackend("uploadInvoiceFile", pendingFormFile);
+                invoiceValue = uploaded.storedValue;
+            }
+
+            const formData = {
+                stt: document.getElementById('stt').value,
+                ngay: document.getElementById('ngay').value,
+                diachi: document.getElementById('diachi').value,
+                luot: document.getElementById('luot').value,
+                nguoigiao: document.getElementById('nguoigiao').value,
+                giatien: document.getElementById('giatien').value,
+                sohoadon: invoiceValue,
+                tinhtrang: document.getElementById('tinhtrang').value,
+                nguoilamhoso: document.getElementById('nguoilamhoso').value,
+                tinhtranghoso: document.getElementById('tinhtranghoso').value
+            };
+
+            if (editingRowIndex !== '') {
+                btn.innerText = 'Đang cập nhật...';
+                await callBackend("updateRowInSheet", { rowIndex: parseInt(editingRowIndex), data: formData });
+                alert('Cập nhật dữ liệu thành công!');
+            } else {
+                btn.innerText = 'Đang lưu vào Sheet...';
+                await callBackend("saveDataToSheet", { data: formData });
+                alert('Đã lưu cuốc xe thành công!');
+            }
+
+            resetFormState();
+            btn.disabled = false;
+            loadSheetData();
+        } catch (error) {
+            alert('Lỗi xử lý: ' + error.message);
+            btn.disabled = false;
+            btn.innerText = editingRowIndex !== '' ? 'CẬP NHẬT DỮ LIỆU' : 'GỬI DỮ LIỆU';
         }
     });
 </script>
