@@ -62,6 +62,52 @@
             border-bottom: 1px solid var(--border);
         }
 
+        /* Thanh trạng thái Passcode */
+        .passcode-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #f1f3f4;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            flex-wrap: wrap;
+        }
+
+        .passcode-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            color: #3c4043;
+        }
+
+        .btn-passcode {
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            color: #fff;
+            background-color: var(--primary);
+        }
+
+        .btn-passcode:hover { background-color: var(--primary-hover); }
+        .btn-passcode.unlocked { background-color: #5f6368; }
+        .btn-passcode.unlocked:hover { background-color: #3c4043; }
+
+        /* Làm mờ các cột nhạy cảm khi chưa nhập passcode */
+        .masked-col {
+            filter: blur(4px);
+            opacity: 0.45;
+            user-select: none;
+            transition: filter 0.2s, opacity 0.2s;
+        }
+
         .form-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -138,18 +184,9 @@
             transition: background-color 0.2s, transform 0.1s;
         }
 
-        .pin-btn:hover {
-            background: #d2e3fc;
-        }
-
-        .pin-btn.has-file {
-            background: #e6f4ea;
-            color: #137333;
-        }
-
-        .pin-btn.has-file:hover {
-            background: #ceead6;
-        }
+        .pin-btn:hover { background: #d2e3fc; }
+        .pin-btn.has-file { background: #e6f4ea; color: #137333; }
+        .pin-btn.has-file:hover { background: #ceead6; }
 
         .invoice-file-info {
             font-size: 13px;
@@ -347,6 +384,13 @@
             flex: 1;
         }
 
+        .passcode-error {
+            color: var(--danger);
+            font-size: 12px;
+            font-weight: 600;
+            min-height: 16px;
+        }
+
         /* Style bảng báo cáo */
         .report-table {
             width: 100%;
@@ -374,9 +418,7 @@
             text-align: left;
         }
 
-        .report-table td.num-col {
-            text-align: right;
-        }
+        .report-table td.num-col { text-align: right; }
 
         .report-table td.total-col {
             background-color: #c6efce;
@@ -478,6 +520,16 @@
 
 <div class="container">
     <h2>NHẬP LIỆU CUỐC XE CHẠY</h2>
+
+    <div class="passcode-bar">
+        <div class="passcode-status" id="passcodeStatusText">
+            🔒 Chế độ xem thường: Đang làm mờ cột LƯỢT, NGƯỜI GIAO, THÀNH TIỀN & khóa chỉnh sửa
+        </div>
+        <button type="button" class="btn-passcode" id="btnTogglePasscode" onclick="handlePasscodeButton()">
+            Nhập Passcode
+        </button>
+    </div>
+
     <form id="tripForm">
         <input type="hidden" id="editingRowIndex" value="">
         <input type="hidden" id="sohoadon" name="sohoadon" value="">
@@ -563,7 +615,7 @@
         </div>
     </form>
 
-    <h3>DANH SÁCH CUỐC XE ĐÃ NHẬP <small style="font-size:11px; font-weight:normal; color:#5f6368;">(Bấm ghim để upload/tải hoá đơn • Nhấp kép vào dòng để sửa)</small></h3>
+    <h3>DANH SÁCH CUỐC XE ĐÃ NHẬP <small style="font-size:11px; font-weight:normal; color:#5f6368;">(Nhập passcode để sửa/tải hóa đơn • Nhấp kép vào dòng để sửa)</small></h3>
     <div class="table-container">
         <table id="dataTable">
             <thead id="tableHead"></thead>
@@ -571,6 +623,24 @@
                 <tr><td colspan="10" class="loading">Đang tải dữ liệu từ Google Sheet...</td></tr>
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- Modal Passcode -->
+<div id="passcodeModal" class="modal">
+    <div class="modal-content" style="max-width: 360px;">
+        <div class="modal-header">NHẬP PASSCODE QUẢN TRỊ</div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="passcodeInput">Passcode:</label>
+                <input type="password" id="passcodeInput" placeholder="Nhập passcode..." onkeydown="if(event.key==='Enter'){ event.preventDefault(); verifyPasscode(); }">
+            </div>
+            <div class="passcode-error" id="passcodeError"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-confirm" onclick="verifyPasscode()">MỞ KHÓA</button>
+            <button type="button" class="btn-modal-close" onclick="closePasscodeModal()">HỦY</button>
+        </div>
     </div>
 </div>
 
@@ -630,10 +700,90 @@
 <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyRW_02Llx8FUi5f1TtjVznmzII4vIcf6_Vzw0JcQ5TrJVFVfeKWWoOn2pEvD1lmn2QMQ/exec";
     const IS_IN_GAS = typeof google !== "undefined" && google.script && google.script.run;
+    const REQUIRED_PASSCODE = "fns123";
+    const PASSCODE_STORAGE_KEY = "fns_passcode_unlocked";
+
+    function isUnlocked() {
+        return sessionStorage.getItem(PASSCODE_STORAGE_KEY) === "1";
+    }
+
+    function openPasscodeModal() {
+        document.getElementById('passcodeInput').value = "";
+        document.getElementById('passcodeError').textContent = "";
+        document.getElementById('passcodeModal').style.display = 'flex';
+        setTimeout(() => document.getElementById('passcodeInput').focus(), 50);
+    }
+
+    function closePasscodeModal() {
+        document.getElementById('passcodeModal').style.display = 'none';
+    }
+
+    function verifyPasscode() {
+        const val = document.getElementById('passcodeInput').value;
+        if (val === REQUIRED_PASSCODE) {
+            sessionStorage.setItem(PASSCODE_STORAGE_KEY, "1");
+            closePasscodeModal();
+            applyLockUI();
+            if (currentRawData && currentRawData.length > 0) {
+                renderTable(currentRawData);
+            }
+        } else {
+            document.getElementById('passcodeError').textContent = "Passcode không chính xác!";
+        }
+    }
+
+    function handlePasscodeButton() {
+        if (isUnlocked()) {
+            sessionStorage.removeItem(PASSCODE_STORAGE_KEY);
+            resetFormState();
+            applyLockUI();
+            if (currentRawData && currentRawData.length > 0) {
+                renderTable(currentRawData);
+            }
+        } else {
+            openPasscodeModal();
+        }
+    }
+
+    function requirePasscodeOrProceed(actionFn) {
+        if (isUnlocked()) {
+            actionFn();
+        } else {
+            openPasscodeModal();
+        }
+    }
+
+    function applyLockUI() {
+        const unlocked = isUnlocked();
+        const statusEl = document.getElementById('passcodeStatusText');
+        const btnEl = document.getElementById('btnTogglePasscode');
+
+        if (unlocked) {
+            statusEl.textContent = "🔓 Đã mở khóa đầy đủ quyền xem và chỉnh sửa";
+            btnEl.textContent = "Khóa lại";
+            btnEl.classList.add("unlocked");
+        } else {
+            statusEl.textContent = "🔒 Chế độ xem thường: Đang làm mờ cột LƯỢT, NGƯỜI GIAO, THÀNH TIỀN & khóa chỉnh sửa";
+            btnEl.textContent = "Nhập Passcode";
+            btnEl.classList.remove("unlocked");
+        }
+
+        const editableFields = [
+            "ngay", "diachi", "nguoigiao", "giatien",
+            "tinhtrang", "nguoilamhoso", "tinhtranghoso"
+        ];
+        editableFields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = !unlocked;
+        });
+
+        document.getElementById('btnSubmit').disabled = !unlocked;
+        document.getElementById('btnSubmit').style.opacity = unlocked ? "1" : "0.6";
+    }
 
     document.getElementById('ngay').valueAsDate = new Date();
     let currentRawData = [];
-    let pendingFormFile = null; // { fileName, mimeType, base64Data }
+    let pendingFormFile = null;
     let targetRowIndexForUpload = null;
     const DRIVER_ROTATION = ["DUNG", "QUANG", "CUONG"];
 
@@ -731,10 +881,12 @@
     }
 
     function triggerFormInvoiceUpload() {
-        document.getElementById('invoiceFileInput').click();
+        requirePasscodeOrProceed(() => {
+            document.getElementById('invoiceFileInput').click();
+        });
     }
 
-    function handleFormInvoiceAction() {
+       function handleFormInvoiceAction() {
         const parsed = parseInvoiceCell(document.getElementById('sohoadon').value);
         if (!pendingFormFile && parsed.fileId) {
             downloadInvoiceById(parsed.fileId, parsed.fileName);
@@ -743,11 +895,14 @@
         }
     }
 
+
     function clearFormInvoice() {
-        pendingFormFile = null;
-        document.getElementById('invoiceFileInput').value = "";
-        document.getElementById('sohoadon').value = "";
-        updateFormInvoiceUI();
+        requirePasscodeOrProceed(() => {
+            pendingFormFile = null;
+            document.getElementById('invoiceFileInput').value = "";
+            document.getElementById('sohoadon').value = "";
+            updateFormInvoiceUI();
+        });
     }
 
     document.getElementById('invoiceFileInput').addEventListener('change', async function(e) {
@@ -786,9 +941,11 @@
     }
 
     function triggerRowInvoiceUpload(sheetRowIndex) {
-        targetRowIndexForUpload = sheetRowIndex;
-        document.getElementById('rowInvoiceFileInput').value = "";
-        document.getElementById('rowInvoiceFileInput').click();
+        requirePasscodeOrProceed(() => {
+            targetRowIndexForUpload = sheetRowIndex;
+            document.getElementById('rowInvoiceFileInput').value = "";
+            document.getElementById('rowInvoiceFileInput').click();
+        });
     }
 
     document.getElementById('rowInvoiceFileInput').addEventListener('change', async function(e) {
@@ -814,7 +971,7 @@
 
     function renderInvoiceTableCell(cellValue, sheetRowIndex) {
         const parsed = parseInvoiceCell(cellValue);
-        if (parsed.fileId) {
+               if (parsed.fileId) {
             return `
                 <div class="cell-pin-wrap" onclick="event.stopPropagation();">
                     <button type="button" class="table-pin-btn attached" title="Tải xuống: ${parsed.fileName}" onclick="downloadInvoiceById('${parsed.fileId}', '${parsed.fileName.replace(/'/g, "\\'")}')">📎</button>
@@ -822,6 +979,7 @@
                 </div>
             `;
         }
+
         return `
             <div class="cell-pin-wrap" onclick="event.stopPropagation();">
                 <button type="button" class="table-pin-btn" title="Đính kèm hoá đơn" onclick="triggerRowInvoiceUpload(${sheetRowIndex})">📎</button>
@@ -830,6 +988,7 @@
     }
 
     window.onload = function() {
+        applyLockUI();
         loadSheetData();
         updateFormInvoiceUI();
     };
@@ -879,6 +1038,10 @@
         return value;
     }
 
+    function isBlurredColumn(colIndex) {
+        return !isUnlocked() && (colIndex === 3 || colIndex === 4 || colIndex === 5);
+    }
+
     function renderTable(data) {
         currentRawData = data;
         const thead = document.getElementById('tableHead');
@@ -899,7 +1062,8 @@
 
         let headerRow = '<tr>';
         data[0].forEach((cell, idx) => {
-            headerRow += `<th>${idx === 6 ? 'HOÁ ĐƠN' : cell}</th>`;
+            const blurClass = isBlurredColumn(idx) ? ' class="masked-col"' : '';
+            headerRow += `<th${blurClass}>${idx === 6 ? 'HOÁ ĐƠN' : cell}</th>`;
         });
         headerRow += '</tr>';
         thead.innerHTML = headerRow;
@@ -911,10 +1075,13 @@
             let rowHtml = '';
 
             data[i].forEach((cell, colIndex) => {
+                const blurClass = isBlurredColumn(colIndex) ? ' class="masked-col"' : '';
                 if (colIndex === 6) {
                     rowHtml += `<td>${renderInvoiceTableCell(cell, i)}</td>`;
                 } else if (colIndex === 7 || colIndex === 9) {
                     rowHtml += `<td>${formatStatusBadge(cell)}</td>`;
+                } else if (blurClass) {
+                    rowHtml += `<td><span class="masked-col">${cell}</span></td>`;
                 } else {
                     rowHtml += `<td>${cell}</td>`;
                 }
@@ -923,7 +1090,7 @@
             row.innerHTML = rowHtml;
 
             row.ondblclick = function() {
-                populateFormForEdit(i);
+                requirePasscodeOrProceed(() => populateFormForEdit(i));
             };
 
             tbody.appendChild(row);
@@ -932,12 +1099,14 @@
 
     /* Báo Cáo Doanh Thu Modal Logic */
     function openReportDateModal() {
-        const today = new Date();
-        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        requirePasscodeOrProceed(() => {
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
-        document.getElementById('reportFromDate').valueAsDate = firstDayOfMonth;
-        document.getElementById('reportToDate').valueAsDate = today;
-        document.getElementById('reportDateModal').style.display = 'flex';
+            document.getElementById('reportFromDate').valueAsDate = firstDayOfMonth;
+            document.getElementById('reportToDate').valueAsDate = today;
+            document.getElementById('reportDateModal').style.display = 'flex';
+        });
     }
 
     function closeReportDateModal() {
@@ -1032,12 +1201,14 @@
 
     /* Modal Export Excel Logic */
     function openExportModal() {
-        const today = new Date();
-        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        requirePasscodeOrProceed(() => {
+            const today = new Date();
+            const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
 
-        document.getElementById('exportFromDate').valueAsDate = firstDayOfMonth;
-        document.getElementById('exportToDate').valueAsDate = today;
-        document.getElementById('exportModal').style.display = 'flex';
+            document.getElementById('exportFromDate').valueAsDate = firstDayOfMonth;
+            document.getElementById('exportToDate').valueAsDate = today;
+            document.getElementById('exportModal').style.display = 'flex';
+        });
     }
 
     function closeExportModal() {
@@ -1180,10 +1351,16 @@
         document.getElementById('btnCancel').style.display = 'none';
 
         autoSetNextSttAndDriver(currentRawData);
+        applyLockUI();
     }
 
     document.getElementById('tripForm').addEventListener('submit', async function(e) {
         e.preventDefault();
+
+        if (!isUnlocked()) {
+            openPasscodeModal();
+            return;
+        }
 
         const btn = document.getElementById('btnSubmit');
         const editingRowIndex = document.getElementById('editingRowIndex').value;
