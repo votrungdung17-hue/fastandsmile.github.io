@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Nhập Liệu Cuốc Xe Chạy</title>
+
+    <link rel="apple-touch-icon" sizes="180x180" href="https://votrungdung17-hue.github.io/fastandsmile.github.io/fs.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://votrungdung17-hue.github.io/fastandsmile.github.io/fs.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://votrungdung17-hue.github.io/fastandsmile.github.io/fs.png">
+    <link rel="shortcut icon" href="https://votrungdung17-hue.github.io/fastandsmile.github.io/fs.png">
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-hover: #1557b0;
+            --success: #34a853;
+            --success-hover: #2d8e47;
+            --danger: #ea4335;
+            --excel: #107c41;
+            --excel-hover: #0b5a2f;
+            --report: #ff9800;
+            --report-hover: #e68a00;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --border: #dadce0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        h2, h3 {
+            color: var(--primary);
+            text-align: center;
+            margin-top: 0;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 8px;
+        }
+
+        h3 {
+            margin-top: 25px;
+            font-size: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 13px;
+            color: #3c4043;
+        }
+
+        input, select {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+
+        .uppercase-input {
+            text-transform: uppercase;
+        }
+
+        input[readonly], select[disabled] {
+            background-color: #e9ecef;
+            color: #495057;
+            cursor: not-allowed;
+            border-color: #ced4da;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-submit {
+            background-color: var(--primary);
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-submit:hover { background-color: var(--primary-hover); }
+        .btn-submit.edit-mode { background-color: var(--success); }
+        .btn-submit.edit-mode:hover { background-color: var(--success-hover); }
+
+        .btn-cancel {
+            background-color: var(--danger);
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+
+        .btn-export {
+            background-color: var(--excel);
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-export:hover { background-color: var(--excel-hover); }
+
+        .btn-report {
+            background-color: var(--report);
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-report:hover { background-color: var(--report-hover); }
+
+        /* Modal CSS */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 12px;
+            text-align: center;
+            border-bottom: 2px solid #ccc;
+            padding-bottom: 6px;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-modal-confirm {
+            background-color: var(--primary);
+            color: white;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .btn-modal-close {
+            background-color: #6c757d;
+            color: white;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        /* Style bảng báo cáo */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: Arial, sans-serif;
+            margin-top: 10px;
+        }
+
+        .report-table th, .report-table td {
+            border: 1px solid #000;
+            padding: 6px 8px;
+            font-size: 13px;
+        }
+
+        .report-table th {
+            background-color: #d9d9d9;
+            color: #000;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .report-table td.name-col {
+            background-color: #d9d9d9;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .report-table td.num-col {
+            text-align: right;
+        }
+
+        .report-table td.total-col {
+            background-color: #c6efce;
+            font-weight: bold;
+            text-align: right;
+            color: #006100;
+        }
+
+        .report-table tr.total-row td {
+            font-weight: bold;
+            background-color: #e2efda;
+        }
+
+        /* Bảng dữ liệu chính - Tối ưu chống cuộn ngang */
+        .table-container {
+            margin-top: 15px;
+            max-height: 450px;
+            overflow-y: auto;
+            overflow-x: hidden; /* Khóa thanh cuộn ngang */
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            table-layout: fixed; /* Bắt buộc các cột tuân theo chiều rộng cố định */
+            border-collapse: collapse;
+            font-size: 11px; /* Nhỏ chữ để vừa màn hình */
+            white-space: normal; /* Cho phép tự động xuống dòng */
+            word-wrap: break-word;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 5px 4px;
+            text-align: center;
+            vertical-align: middle;
+            overflow-wrap: break-word;
+        }
+
+        th {
+            background-color: #f1f3f4;
+            color: #3c4043;
+            position: sticky;
+            top: 0;
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        /* Quy định tỷ lệ phần trăm cho từng cột */
+        th:nth-child(1), td:nth-child(1) { width: 4%; }  /* STT */
+        th:nth-child(2), td:nth-child(2) { width: 9%; }  /* NGÀY */
+        th:nth-child(3), td:nth-child(3) { width: 22%; text-align: left; } /* ĐỊA CHỈ */
+        th:nth-child(4), td:nth-child(4) { width: 7%; }  /* LƯỢT */
+        th:nth-child(5), td:nth-child(5) { width: 11%; } /* NGƯỜI GIAO */
+        th:nth-child(6), td:nth-child(6) { width: 9%; }  /* GIÁ TIỀN */
+        th:nth-child(7), td:nth-child(7) { width: 10%; } /* SỐ HÓA ĐƠN */
+        th:nth-child(8), td:nth-child(8) { width: 10%; } /* TÌNH TRẠNG TT */
+        th:nth-child(9), td:nth-child(9) { width: 9%; }  /* NGƯỜI LÀM HS */
+        th:nth-child(10), td:nth-child(10) { width: 9%; }/* TÌNH TRẠNG HS */
+
+        tbody tr { cursor: pointer; transition: background-color 0.2s; }
+        tbody tr:hover { background-color: #e8f0fe !important; }
+        tr:nth-child(even) { background-color: #fafafa; }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 600;
+            font-size: 10px;
+            color: #ffffff;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .bg-red { background-color: #ea4335; }
+        .bg-purple { background-color: #9c27b0; }
+        .bg-green { background-color: #34a853; }
+
+        .loading {
+            text-align: center;
+            color: #70757a;
+            font-style: italic;
+            padding: 15px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 5px; }
+            .container { padding: 12px 10px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full-width { grid-column: span 1; }
+            table { font-size: 10px; }
+            th, td { padding: 4px 2px; }
+            .badge { font-size: 9px; padding: 1px 3px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>NHẬP LIỆU CUỐC XE CHẠY</h2>
+    <form id="tripForm">
+        <input type="hidden" id="editingRowIndex" value="">
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="stt">STT (Tự động)</label>
+                <input type="number" id="stt" name="stt" placeholder="Tự động" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="ngay">NGÀY</label>
+                <input type="date" id="ngay" name="ngay" required>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="diachi">ĐỊA CHỈ GIAO</label>
+                <input type="text" id="diachi" name="diachi" placeholder="Nhập địa chỉ giao hàng..." required>
+            </div>
+
+            <div class="form-group">
+                <label for="luot">LƯỢT (Tài xế tự động)</label>
+                <select id="luot" name="luot" disabled required>
+                    <option value="">-- Chọn lượt --</option>
+                    <option value="DUNG">DUNG</option>
+                    <option value="CUONG">CUONG</option>
+                    <option value="QUANG">QUANG</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="nguoigiao">NGƯỜI GIAO (Viết hoa không dấu)</label>
+                <input type="text" id="nguoigiao" name="nguoigiao" class="uppercase-input" oninput="formatNonAccentUppercase(this)" placeholder="VD: NGUYEN VAN A">
+            </div>
+
+            <div class="form-group">
+                <label for="giatien">GIÁ TIỀN (VNĐ)</label>
+                <input type="number" id="giatien" name="giatien" placeholder="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="sohoadon">SỐ HOÁ ĐƠN</label>
+                <input type="text" id="sohoadon" name="sohoadon" placeholder="Mã/Số hoá đơn...">
+            </div>
+
+            <div class="form-group">
+                <label for="tinhtrang">TÌNH TRẠNG THANH TOÁN</label>
+                <select id="tinhtrang" name="tinhtrang" required>
+                    <option value="Chưa thanh toán">Chưa thanh toán</option>
+                    <option value="Đã thanh toán">Đã thanh toán</option>
+                    <option value="Đang chờ đối soát">Đang chờ đối soát</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="nguoilamhoso">NGƯỜI LÀM HỒ SƠ (Viết hoa không dấu)</label>
+                <input type="text" id="nguoilamhoso" name="nguoilamhoso" class="uppercase-input" oninput="formatNonAccentUppercase(this)" placeholder="VD: TRAN THI B">
+            </div>
+
+            <div class="form-group">
+                <label for="tinhtranghoso">TÌNH TRẠNG HỒ SƠ</label>
+                <select id="tinhtranghoso" name="tinhtranghoso">
+                    <option value="Chưa làm">Chưa làm</option>
+                    <option value="Đang xử lý">Đang xử lý</option>
+                    <option value="Đã hoàn thành">Đã hoàn thành</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <div class="btn-row">
+                <button type="submit" class="btn-submit" id="btnSubmit">GỬI DỮ LIỆU</button>
+                <button type="button" class="btn-cancel" id="btnCancel" onclick="resetFormState()">HỦY CẬP NHẬT</button>
+            </div>
+            <!-- Nút EXPORT EXCEL -->
+            <button type="button" class="btn-export" onclick="openExportModal()">EXPORT EXCEL</button>
+
+            <!-- NÚT BÁO CÁO DOANH THU -->
+            <button type="button" class="btn-report" onclick="openReportDateModal()">BÁO CÁO DOANH THU</button>
+        </div>
+    </form>
+
+    <h3>DANH SÁCH CUỐC XE ĐÃ NHẬP <small style="font-size:11px; font-weight:normal; color:#5f6368;">(Nhấp kép vào dòng để sửa)</small></h3>
+    <div class="table-container">
+        <table id="dataTable">
+            <thead id="tableHead"></thead>
+            <tbody id="tableBody">
+                <tr><td colspan="10" class="loading">Đang tải dữ liệu từ Google Sheet...</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal 1: Chọn ngày xem Báo Cáo -->
+<div id="reportDateModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">BÁO CÁO DOANH THU</div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="reportFromDate">Từ ngày:</label>
+                <input type="date" id="reportFromDate">
+            </div>
+            <div class="form-group">
+                <label for="reportToDate">Đến ngày:</label>
+                <input type="date" id="reportToDate">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-confirm" id="btnConfirmReport" onclick="processReport()">XEM BÁO CÁO</button>
+            <button type="button" class="btn-modal-close" onclick="closeReportDateModal()">HỦY</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal 2: Hiển thị Bảng Lương -->
+<div id="reportResultModal" class="modal">
+    <div class="modal-content" style="max-width: 550px;">
+        <div class="modal-header">BẢNG TỔNG HỢP LƯƠNG</div>
+        <div class="modal-body" id="reportResultBody"></div>
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-close" onclick="closeReportResultModal()">ĐÓNG</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Excel Export -->
+<div id="exportModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">TRÍCH XUẤT EXCEL THỜI GIAN</div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="exportFromDate">Từ ngày:</label>
+                <input type="date" id="exportFromDate">
+            </div>
+            <div class="form-group">
+                <label for="exportToDate">Đến ngày:</label>
+                <input type="date" id="exportToDate">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-confirm" id="btnConfirmExport" onclick="processExport()">TẢI FILE EXCEL</button>
+            <button type="button" class="btn-modal-close" onclick="closeExportModal()">HỦY</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('ngay').valueAsDate = new Date();
+    let currentRawData = [];
+    const DRIVER_ROTATION = ["DUNG", "QUANG", "CUONG"];
+
+    window.onload = function() {
+        loadSheetData();
+    };
+
+    function formatNonAccentUppercase(inputElement) {
+        let str = inputElement.value;
+        str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g, "a");
+        str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g, "e");
+        str = str.replace(/ì|í|ị|ỉ|ĩ/g, "i");
+        str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g, "o");
+        str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g, "u");
+        str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g, "y");
+        str = str.replace(/đ/g, "d");
+        str = str.replace(/À|Á|Ạ|Ả|Ã|Â|Ầ|Ấ|Ậ|Ẩ|Ẫ|Ă|Ằ|Ắ|Ặ|Ẳ|Ẵ/g, "A");
+        str = str.replace(/È|É|Ẹ|Ẻ|Ẽ|Ê|Ề|Ế|Ệ|Ể|Ễ/g, "E");
+        str = str.replace(/Ì|Í|Ị|Ỉ|Ĩ/g, "I");
+        str = str.replace(/Ò|Ó|Ọ|Ỏ|Õ|Ô|Ồ|Ố|Ộ|Ổ|Ỗ|Ơ|Ờ|Ớ|Ợ|Ở|Ỡ/g, "O");
+        str = str.replace(/Ù|Ú|Ụ|Ủ|Ũ|Ư|Ừ|Ứ|Ự|Ử|Ữ/g, "U");
+        str = str.replace(/Ỳ|Ý|Ỵ|Ỷ|Ỹ/g, "Y");
+        str = str.replace(/Đ/g, "D");
+        inputElement.value = str.toUpperCase();
+    }
+
+    function loadSheetData() {
+        google.script.run
+            .withSuccessHandler(renderTable)
+            .withFailureHandler(function(err) {
+                document.getElementById('tableBody').innerHTML = `<tr><td colspan="10" class="loading" style="color:red;">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
+            })
+            .getDataFromSheet();
+    }
+
+    function formatStatusBadge(value) {
+        if (!value) return '';
+        let valLower = value.toString().trim().toLowerCase();
+
+        if (valLower.includes('chưa thanh toán') || valLower.includes('chưa làm')) {
+            return `<span class="badge bg-red">${value}</span>`;
+        }
+        if (valLower.includes('chờ') || valLower.includes('đang xử lý')) {
+            return `<span class="badge bg-purple">${value}</span>`;
+        }
+        if (valLower.includes('đã thanh toán') || valLower.includes('đã hoàn thành')) {
+            return `<span class="badge bg-green">${value}</span>`;
+        }
+
+        return value;
+    }
+
+    function renderTable(data) {
+        currentRawData = data;
+        const thead = document.getElementById('tableHead');
+        const tbody = document.getElementById('tableBody');
+        
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+
+        const editingRowIndex = document.getElementById('editingRowIndex').value;
+        if (editingRowIndex === '') {
+            autoSetNextSttAndDriver(data);
+        }
+
+        if (!data || data.length === 0 || (data.length === 1 && data[0].join('').trim() === '')) {
+            tbody.innerHTML = '<tr><td colspan="10" class="loading">Chưa có dữ liệu nào trong Google Sheet.</td></tr>';
+            return;
+        }
+
+        let headerRow = '<tr>';
+        data[0].forEach(cell => {
+            headerRow += `<th>${cell}</th>`;
+        });
+        headerRow += '</tr>';
+        thead.innerHTML = headerRow;
+
+        for (let i = data.length - 1; i >= 1; i--) {
+            if (data[i].join('').trim() === '') continue;
+
+            let row = document.createElement('tr');
+            let rowHtml = '';
+            
+            data[i].forEach((cell, colIndex) => {
+                if (colIndex === 7 || colIndex === 9) {
+                    rowHtml += `<td>${formatStatusBadge(cell)}</td>`;
+                } else {
+                    rowHtml += `<td>${cell}</td>`;
+                }
+            });
+
+            row.innerHTML = rowHtml;
+
+            row.ondblclick = function() {
+                populateFormForEdit(i);
+            };
+
+            tbody.appendChild(row);
+        }
+    }
+
+    /* Báo Cáo Doanh Thu Modal Logic */
+    function openReportDateModal() {
+        const today = new Date();
+        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+        document.getElementById('reportFromDate').valueAsDate = firstDayOfMonth;
+        document.getElementById('reportToDate').valueAsDate = today;
+        document.getElementById('reportDateModal').style.display = 'flex';
+    }
+
+    function closeReportDateModal() {
+        document.getElementById('reportDateModal').style.display = 'none';
+    }
+
+    function closeReportResultModal() {
+        document.getElementById('reportResultModal').style.display = 'none';
+    }
+
+    function formatNumber(num) {
+        return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+    }
+
+    function processReport() {
+        const fromDate = document.getElementById('reportFromDate').value;
+        const toDate = document.getElementById('reportToDate').value;
+
+        if (fromDate && toDate && fromDate > toDate) {
+            alert('Ngày bắt đầu không được lớn hơn ngày kết thúc!');
+            return;
+        }
+
+        const btn = document.getElementById('btnConfirmReport');
+        btn.disabled = true;
+        btn.innerText = 'Đang tính toán...';
+
+        google.script.run
+            .withSuccessHandler(function(res) {
+                btn.disabled = false;
+                btn.innerText = 'XEM BÁO CÁO';
+
+                if (!res) {
+                    alert('Không có dữ liệu báo cáo!');
+                    return;
+                }
+
+                closeReportDateModal();
+
+                let totalHard = res["DUNG"].hard + res["CUONG"].hard + res["QUANG"].hard;
+                let totalSoft = res["DUNG"].soft + res["CUONG"].soft + res["QUANG"].soft;
+                let grandTotal = totalHard + totalSoft;
+
+                let html = `
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>TÊN</th>
+                                <th>Lương cứng</th>
+                                <th>Lương mềm</th>
+                                <th>TỔNG LƯƠNG</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="name-col">DUNG</td>
+                                <td class="num-col">${formatNumber(res["DUNG"].hard)}</td>
+                                <td class="num-col">${formatNumber(res["DUNG"].soft)}</td>
+                                <td class="total-col">${formatNumber(res["DUNG"].hard + res["DUNG"].soft)}</td>
+                            </tr>
+                            <tr>
+                                <td class="name-col">CUONG</td>
+                                <td class="num-col">${formatNumber(res["CUONG"].hard)}</td>
+                                <td class="num-col">${formatNumber(res["CUONG"].soft)}</td>
+                                <td class="total-col">${formatNumber(res["CUONG"].hard + res["CUONG"].soft)}</td>
+                            </tr>
+                            <tr>
+                                <td class="name-col">QUANG</td>
+                                <td class="num-col">${formatNumber(res["QUANG"].hard)}</td>
+                                <td class="num-col">${formatNumber(res["QUANG"].soft)}</td>
+                                <td class="total-col">${formatNumber(res["QUANG"].hard + res["QUANG"].soft)}</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td class="name-col">TỔNG LƯƠNG</td>
+                                <td class="num-col">${formatNumber(totalHard)}</td>
+                                <td class="num-col">${formatNumber(totalSoft)}</td>
+                                <td class="total-col" style="background-color:#a9d08e;">${formatNumber(grandTotal)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+
+                document.getElementById('reportResultBody').innerHTML = html;
+                document.getElementById('reportResultModal').style.display = 'flex';
+            })
+            .withFailureHandler(function(err) {
+                btn.disabled = false;
+                btn.innerText = 'XEM BÁO CÁO';
+                alert('Lỗi tính báo cáo: ' + err.message);
+            })
+            .getReportDataByDateRange(fromDate, toDate);
+    }
+
+    /* Modal Export Excel Logic */
+    function openExportModal() {
+        const today = new Date();
+        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+        document.getElementById('exportFromDate').valueAsDate = firstDayOfMonth;
+        document.getElementById('exportToDate').valueAsDate = today;
+        document.getElementById('exportModal').style.display = 'flex';
+    }
+
+    function closeExportModal() {
+        document.getElementById('exportModal').style.display = 'none';
+    }
+
+    function processExport() {
+        const fromDate = document.getElementById('exportFromDate').value;
+        const toDate = document.getElementById('exportToDate').value;
+
+        if (fromDate && toDate && fromDate > toDate) {
+            alert('Ngày bắt đầu không được lớn hơn ngày kết thúc!');
+            return;
+        }
+
+        const btn = document.getElementById('btnConfirmExport');
+        btn.disabled = true;
+        btn.innerText = 'Đang trích xuất...';
+
+        google.script.run
+            .withSuccessHandler(function(filteredData) {
+                btn.disabled = false;
+                btn.innerText = 'TẢI FILE EXCEL';
+
+                if (!filteredData || filteredData.length <= 1) {
+                    alert('Không tìm thấy dữ liệu nào trong khoảng thời gian đã chọn!');
+                    return;
+                }
+
+                try {
+                    let ws = XLSX.utils.aoa_to_sheet(filteredData);
+                    let wb = XLSX.utils.book_new();
+                    XLSX.utils.book_append_sheet(wb, ws, "CuocXeData");
+
+                    let wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+                    let fileName = `Danh_Sach_Cuoc_Xe_${fromDate || 'BatDau'}_den_${toDate || 'HomNay'}.xlsx`;
+                    let uri = 'data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,' + wbout;
+
+                    let downloadLink = document.createElement("a");
+                    downloadLink.href = uri;
+                    downloadLink.download = fileName;
+
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+
+                    alert('Đã trích xuất thành công ' + (filteredData.length - 1) + ' dòng dữ liệu!');
+                    closeExportModal();
+
+                } catch (e) {
+                    alert('Lỗi tạo file Excel: ' + e.message);
+                }
+            })
+            .withFailureHandler(function(err) {
+                btn.disabled = false;
+                btn.innerText = 'TẢI FILE EXCEL';
+                alert('Lỗi trích xuất dữ liệu từ Google Sheet: ' + err.message);
+            })
+            .getDataByDateRange(fromDate, toDate);
+    }
+
+    function autoSetNextSttAndDriver(data) {
+        let maxStt = 0;
+        let lastDriver = "";
+
+        if (data && data.length > 1) {
+            for (let i = 1; i < data.length; i++) {
+                let sttVal = parseInt(data[i][0]);
+                if (!isNaN(sttVal) && sttVal > maxStt) {
+                    maxStt = sttVal;
+                }
+                if (data[i][3]) {
+                    lastDriver = data[i][3].toString().trim().toUpperCase();
+                }
+            }
+        }
+
+        document.getElementById('stt').value = maxStt + 1;
+
+        let nextDriver = DRIVER_ROTATION[0];
+        if (lastDriver) {
+            let currentIndex = DRIVER_ROTATION.indexOf(lastDriver);
+            if (currentIndex !== -1) {
+                let nextIndex = (currentIndex + 1) % DRIVER_ROTATION.length;
+                nextDriver = DRIVER_ROTATION[nextIndex];
+            }
+        }
+        document.getElementById('luot').value = nextDriver;
+    }
+
+    function populateFormForEdit(sheetIndex) {
+        const rowData = currentRawData[sheetIndex];
+        if (!rowData) return;
+
+        document.getElementById('editingRowIndex').value = sheetIndex;
+        document.getElementById('stt').value = rowData[0] || '';
+        
+        if (rowData[1]) {
+            let d = new Date(rowData[1]);
+            if (!isNaN(d.getTime())) {
+                let yyyy = d.getFullYear();
+                let mm = String(d.getMonth() + 1).padStart(2, '0');
+                let dd = String(d.getDate()).padStart(2, '0');
+                document.getElementById('ngay').value = `${yyyy}-${mm}-${dd}`;
+            } else {
+                document.getElementById('ngay').value = rowData[1];
+            }
+        }
+
+        document.getElementById('diachi').value = rowData[2] || '';
+        document.getElementById('luot').value = rowData[3] || '';
+        document.getElementById('nguoigiao').value = rowData[4] || '';
+        document.getElementById('giatien').value = rowData[5] || '';
+        document.getElementById('sohoadon').value = rowData[6] || '';
+        document.getElementById('tinhtrang').value = rowData[7] || '';
+        document.getElementById('nguoilamhoso').value = rowData[8] || '';
+        document.getElementById('tinhtranghoso').value = rowData[9] || 'Chưa làm';
+
+        const btnSubmit = document.getElementById('btnSubmit');
+        btnSubmit.innerText = 'CẬP NHẬT DỮ LIỆU';
+        btnSubmit.classList.add('edit-mode');
+        document.getElementById('btnCancel').style.display = 'block';
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormState() {
+        document.getElementById('editingRowIndex').value = '';
+        document.getElementById('tripForm').reset();
+        document.getElementById('ngay').valueAsDate = new Date();
+
+        const btnSubmit = document.getElementById('btnSubmit');
+        btnSubmit.innerText = 'GỬI DỮ LIỆU';
+        btnSubmit.classList.remove('edit-mode');
+        document.getElementById('btnCancel').style.display = 'none';
+
+        autoSetNextSttAndDriver(currentRawData);
+    }
+
+    document.getElementById('tripForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('btnSubmit');
+        const editingRowIndex = document.getElementById('editingRowIndex').value;
+
+        const formData = {
+            stt: document.getElementById('stt').value,
+            ngay: document.getElementById('ngay').value,
+            diachi: document.getElementById('diachi').value,
+            luot: document.getElementById('luot').value,
+            nguoigiao: document.getElementById('nguoigiao').value,
+            giatien: document.getElementById('giatien').value,
+            sohoadon: document.getElementById('sohoadon').value,
+            tinhtrang: document.getElementById('tinhtrang').value,
+            nguoilamhoso: document.getElementById('nguoilamhoso').value,
+            tinhtranghoso: document.getElementById('tinhtranghoso').value
+        };
+
+        btn.disabled = true;
+
+        if (editingRowIndex !== '') {
+            btn.innerText = 'Đang cập nhật...';
+            google.script.run
+                .withSuccessHandler(function() {
+                    alert('Cập nhật dữ liệu thành công!');
+                    resetFormState();
+                    btn.disabled = false;
+                    loadSheetData();
+                })
+                .withFailureHandler(function(error) {
+                    alert('Lỗi cập nhật: ' + error.message);
+                    btn.disabled = false;
+                })
+                .updateRowInSheet(parseInt(editingRowIndex), formData);
+        } else {
+            btn.innerText = 'Đang lưu vào Sheet...';
+            google.script.run
+                .withSuccessHandler(function() {
+                    alert('Đã lưu cuốc xe thành công!');
+                    resetFormState();
+                    btn.disabled = false;
+                    loadSheetData();
+                })
+                .withFailureHandler(function(error) {
+                    alert('Lỗi lưu dữ liệu: ' + error.message);
+                    btn.disabled = false;
+                })
+                .saveDataToSheet(formData);
+        }
+    });
+</script>
+
+</body>
+</html>
