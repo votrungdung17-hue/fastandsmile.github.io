@@ -100,7 +100,6 @@
         .btn-passcode.unlocked { background-color: #5f6368; }
         .btn-passcode.unlocked:hover { background-color: #3c4043; }
 
-        /* Làm mờ các cột nhạy cảm khi chưa nhập passcode */
         .masked-col {
             filter: blur(4px);
             opacity: 0.45;
@@ -181,7 +180,6 @@
             cursor: pointer;
             font-size: 14px;
             flex-shrink: 0;
-            transition: background-color 0.2s, transform 0.1s;
         }
 
         .pin-btn:hover { background: #d2e3fc; }
@@ -197,23 +195,12 @@
             flex: 1;
         }
 
-        .btn-clear-file {
-            border: none;
-            background: transparent;
-            color: var(--danger);
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            padding: 2px 6px;
-        }
-
         /* Nút ghim trong bảng */
         .cell-pin-wrap {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 3px;
-            flex-wrap: wrap;
         }
 
         .table-pin-btn {
@@ -221,10 +208,13 @@
             background: #f8f9fa;
             color: #3c4043;
             border-radius: 4px;
-            padding: 2px 5px;
-            font-size: 12px;
-            line-height: 1.2;
+            padding: 2px 6px;
+            font-size: 11px;
+            line-height: 1.25;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
         }
 
         .table-pin-btn:hover {
@@ -236,17 +226,7 @@
             background: #e6f4ea;
             border-color: #34a853;
             color: #137333;
-            font-weight: 600;
-        }
-
-        .table-reupload-btn {
-            border: none;
-            background: transparent;
-            color: #1a73e8;
-            font-size: 10px;
-            text-decoration: underline;
-            cursor: pointer;
-            padding: 0 2px;
+            font-weight: 700;
         }
 
         .btn-group {
@@ -335,9 +315,11 @@
             background-color: #fff;
             padding: 20px;
             border-radius: 12px;
-            width: 90%;
-            max-width: 480px;
+            width: 92%;
+            max-width: 520px;
             box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            max-height: 88vh;
+            overflow-y: auto;
         }
 
         .modal-header {
@@ -389,6 +371,104 @@
             font-size: 12px;
             font-weight: 600;
             min-height: 16px;
+        }
+
+        /* Modal Tệp Đính Kèm (giống giao diện ảnh) */
+        .att-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .att-meta {
+            font-size: 12px;
+            color: #3c4043;
+            line-height: 1.45;
+        }
+
+        .btn-add-att {
+            background-color: #2e7d32;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-add-att:hover { background-color: #1b5e20; }
+
+        .att-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .att-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: #fff;
+            flex-wrap: wrap;
+        }
+
+        .att-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: #202124;
+            word-break: break-all;
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .att-actions {
+            display: inline-flex;
+            gap: 5px;
+        }
+
+        .btn-att-view {
+            background-color: #455a64;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-att-dl {
+            background-color: #1976d2;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-att-del {
+            background-color: #d32f2f;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
         }
 
         /* Style bảng báo cáo */
@@ -533,8 +613,7 @@
     <form id="tripForm">
         <input type="hidden" id="editingRowIndex" value="">
         <input type="hidden" id="sohoadon" name="sohoadon" value="">
-        <input type="file" id="invoiceFileInput" style="display:none;" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">
-        <input type="file" id="rowInvoiceFileInput" style="display:none;" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">
+        <input type="file" id="multiInvoiceInput" multiple style="display:none;" accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx">
 
         <div class="form-grid">
             <div class="form-group">
@@ -575,9 +654,8 @@
             <div class="form-group">
                 <label>ĐÍNH KÈM HOÁ ĐƠN</label>
                 <div class="invoice-picker-box">
-                    <button type="button" id="formPinBtn" class="pin-btn" title="Chọn file hoá đơn" onclick="triggerFormInvoiceUpload()">📎</button>
-                    <span id="formInvoiceLabel" class="invoice-file-info" onclick="handleFormInvoiceAction()" style="cursor:pointer;">Bấm ghim để chọn file...</span>
-                    <button type="button" id="btnClearFormInvoice" class="btn-clear-file" style="display:none;" onclick="clearFormInvoice()">Xóa</button>
+                    <button type="button" id="formPinBtn" class="pin-btn" title="Quản lý tệp hoá đơn" onclick="openFormAttachmentsModal()">📎</button>
+                    <span id="formInvoiceLabel" class="invoice-file-info" onclick="openFormAttachmentsModal()" style="cursor:pointer;">Bấm ghim để thêm/xem tệp...</span>
                 </div>
             </div>
 
@@ -615,7 +693,7 @@
         </div>
     </form>
 
-    <h3>DANH SÁCH CUỐC XE ĐÃ NHẬP <small style="font-size:11px; font-weight:normal; color:#5f6368;">(Nhập passcode để sửa/tải hóa đơn • Nhấp kép vào dòng để sửa)</small></h3>
+    <h3>DANH SÁCH CUỐC XE ĐÃ NHẬP <small style="font-size:11px; font-weight:normal; color:#5f6368;">(Bấm ghim để xem/tải/upload nhiều tệp • Nhấp kép vào dòng để sửa)</small></h3>
     <div class="table-container">
         <table id="dataTable">
             <thead id="tableHead"></thead>
@@ -623,6 +701,23 @@
                 <tr><td colspan="10" class="loading">Đang tải dữ liệu từ Google Sheet...</td></tr>
             </tbody>
         </table>
+    </div>
+</div>
+
+<!-- Modal Quản Lý Nhiều Tệp Đính Kèm -->
+<div id="attachmentsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header" id="attModalTitle">TỆP ĐÍNH KÈM</div>
+        <div class="modal-body">
+            <div class="att-top-bar">
+                <div class="att-meta" id="attModalMeta"></div>
+                <button type="button" class="btn-add-att" onclick="triggerMultiInvoiceSelect()">+ Upload thêm tệp</button>
+            </div>
+            <div class="att-list" id="attListContainer"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-close" onclick="closeAttachmentsModal()">Đóng</button>
+        </div>
     </div>
 </div>
 
@@ -727,6 +822,9 @@
             if (currentRawData && currentRawData.length > 0) {
                 renderTable(currentRawData);
             }
+            if (attContext && document.getElementById('attachmentsModal').style.display === 'flex') {
+                renderAttachmentsModal();
+            }
         } else {
             document.getElementById('passcodeError').textContent = "Passcode không chính xác!";
         }
@@ -739,6 +837,9 @@
             applyLockUI();
             if (currentRawData && currentRawData.length > 0) {
                 renderTable(currentRawData);
+            }
+            if (attContext && document.getElementById('attachmentsModal').style.display === 'flex') {
+                renderAttachmentsModal();
             }
         } else {
             openPasscodeModal();
@@ -783,8 +884,8 @@
 
     document.getElementById('ngay').valueAsDate = new Date();
     let currentRawData = [];
-    let pendingFormFile = null;
-    let targetRowIndexForUpload = null;
+    let pendingFormFiles = []; // mảng { fileName, mimeType, base64Data, isPending: true }
+    let attContext = null; // { mode: "form" | "row", rowIndex?: number, stt?: string, diachi?: string }
     const DRIVER_ROTATION = ["DUNG", "QUANG", "CUONG"];
 
     function callBackend(action, args = {}) {
@@ -798,6 +899,7 @@
                     getDataByDateRange: [args.fromDateStr, args.toDateStr],
                     uploadInvoiceFile: [args],
                     downloadInvoiceFile: [args.fileId],
+                    deleteInvoiceFile: [args.fileId],
                     updateInvoiceCellInSheet: [args.rowIndex, args.storedValue]
                 }[action] || [];
 
@@ -842,95 +944,264 @@
         });
     }
 
-    function parseInvoiceCell(rawVal) {
-        if (!rawVal) return { fileId: "", fileName: "" };
-        const str = String(rawVal).trim();
-        const pipeIdx = str.indexOf("|");
-        if (pipeIdx > 0) {
+    // Parse nhiều tệp dạng "id1|ten1.pdf;;id2|ten2.jpg"
+    function parseInvoicesList(rawVal) {
+        if (!rawVal) return [];
+        const parts = String(rawVal).split(";;").map(s => s.trim()).filter(Boolean);
+        return parts.map(str => {
+            const pipeIdx = str.indexOf("|");
+            if (pipeIdx > 0) {
+                return {
+                    fileId: str.slice(0, pipeIdx).trim(),
+                    fileName: str.slice(pipeIdx + 1).trim() || "hoa_don",
+                    storedValue: str,
+                    isPending: false
+                };
+            }
             return {
-                fileId: str.slice(0, pipeIdx).trim(),
-                fileName: str.slice(pipeIdx + 1).trim() || "hoa_don"
+                fileId: "",
+                fileName: str,
+                storedValue: str,
+                isPending: false
             };
-        }
-        return { fileId: "", fileName: str };
+        });
+    }
+
+    function serializeInvoicesList(items) {
+        return items.map(it => it.storedValue || (it.fileId ? `${it.fileId}|${it.fileName}` : it.fileName)).filter(Boolean).join(";;");
     }
 
     function updateFormInvoiceUI() {
-        const storedVal = document.getElementById('sohoadon').value;
-        const parsed = parseInvoiceCell(storedVal);
+        const savedList = parseInvoicesList(document.getElementById('sohoadon').value);
+        const totalCount = savedList.length + pendingFormFiles.length;
         const pinBtn = document.getElementById('formPinBtn');
         const label = document.getElementById('formInvoiceLabel');
-        const clearBtn = document.getElementById('btnClearFormInvoice');
 
-        if (pendingFormFile) {
+        if (totalCount > 0) {
             pinBtn.classList.add('has-file');
-            pinBtn.title = "Đổi file hoá đơn";
-            label.textContent = "📎 " + pendingFormFile.fileName + " (chờ lưu)";
-            clearBtn.style.display = "inline-block";
-        } else if (parsed.fileId || parsed.fileName) {
-            pinBtn.classList.add('has-file');
-            pinBtn.title = parsed.fileId ? "Bấm để tải hoá đơn" : "Chọn file hoá đơn";
-            label.textContent = "📎 " + parsed.fileName;
-            clearBtn.style.display = "inline-block";
+            pinBtn.title = `Đã chọn ${totalCount} tệp hoá đơn`;
+            const suffix = pendingFormFiles.length > 0 ? ` (${pendingFormFiles.length} tệp chờ lưu)` : "";
+            label.textContent = `📎 ${totalCount} tệp đính kèm${suffix}`;
         } else {
             pinBtn.classList.remove('has-file');
-            pinBtn.title = "Chọn file hoá đơn";
-            label.textContent = "Bấm ghim để chọn file...";
-            clearBtn.style.display = "none";
+            pinBtn.title = "Thêm/xem tệp hoá đơn";
+            label.textContent = "Bấm ghim để thêm/xem tệp...";
         }
     }
 
-    function triggerFormInvoiceUpload() {
-        requirePasscodeOrProceed(() => {
-            document.getElementById('invoiceFileInput').click();
-        });
+    function openFormAttachmentsModal() {
+        attContext = {
+            mode: "form",
+            stt: document.getElementById('stt').value || "Mới",
+            diachi: document.getElementById('diachi').value || "(Đang nhập trên form)"
+        };
+        renderAttachmentsModal();
+        document.getElementById('attachmentsModal').style.display = 'flex';
     }
 
-       function handleFormInvoiceAction() {
-        const parsed = parseInvoiceCell(document.getElementById('sohoadon').value);
-        if (!pendingFormFile && parsed.fileId) {
-            downloadInvoiceById(parsed.fileId, parsed.fileName);
-        } else {
-            triggerFormInvoiceUpload();
+    function openRowAttachmentsModal(sheetRowIndex) {
+        const rowData = currentRawData[sheetRowIndex] || [];
+        attContext = {
+            mode: "row",
+            rowIndex: sheetRowIndex,
+            stt: rowData[0] || "",
+            diachi: rowData[2] || ""
+        };
+        renderAttachmentsModal();
+        document.getElementById('attachmentsModal').style.display = 'flex';
+    }
+
+    function closeAttachmentsModal() {
+        document.getElementById('attachmentsModal').style.display = 'none';
+        attContext = null;
+    }
+
+    function getCurrentModalFiles() {
+        if (!attContext) return [];
+        if (attContext.mode === "form") {
+            const saved = parseInvoicesList(document.getElementById('sohoadon').value);
+            const pendingMapped = pendingFormFiles.map((f, idx) => ({
+                fileId: "",
+                fileName: f.fileName + " (chờ lưu)",
+                isPending: true,
+                pendingIndex: idx,
+                mimeType: f.mimeType,
+                base64Data: f.base64Data
+            }));
+            return [...saved, ...pendingMapped];
         }
+        const rowData = currentRawData[attContext.rowIndex] || [];
+        return parseInvoicesList(rowData[6] || "");
     }
 
+    function renderAttachmentsModal() {
+        if (!attContext) return;
+        const files = getCurrentModalFiles();
+        document.getElementById('attModalTitle').textContent =
+            attContext.stt ? `TỆP ĐÍNH KÈM - CUỐC #${attContext.stt}` : "TỆP ĐÍNH KÈM";
+        document.getElementById('attModalMeta').innerHTML =
+            `Cuốc xe: <b>#${attContext.stt || "-"}</b> • Tổng tệp: <b>${files.length}</b><br>Địa chỉ: ${attContext.diachi || "-"}`;
 
-    function clearFormInvoice() {
+        const listEl = document.getElementById('attListContainer');
+        if (files.length === 0) {
+            listEl.innerHTML = `<div style="text-align:center; color:#70757a; padding:14px; font-size:13px;">Chưa có tệp đính kèm nào. Bấm <b>+ Upload thêm tệp</b> để chọn 1 hoặc nhiều file.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = files.map((item, idx) => {
+            const safeName = item.fileName.replace(/'/g, "\\'");
+            const canViewOrDownload = !item.isPending && !!item.fileId;
+            return `
+                <div class="att-item">
+                    <div class="att-name">📄 ${item.fileName}</div>
+                    <div class="att-actions">
+                        <button type="button" class="btn-att-view" ${canViewOrDownload ? "" : "disabled"} onclick="viewInvoiceFile('${item.fileId}', '${safeName}')">Xem</button>
+                        <button type="button" class="btn-att-dl" ${canViewOrDownload ? "" : "disabled"} onclick="downloadInvoiceById('${item.fileId}', '${safeName}')">Tải về</button>
+                        <button type="button" class="btn-att-del" onclick="deleteAttachmentItem(${idx})">Xoá</button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function triggerMultiInvoiceSelect() {
         requirePasscodeOrProceed(() => {
-            pendingFormFile = null;
-            document.getElementById('invoiceFileInput').value = "";
-            document.getElementById('sohoadon').value = "";
-            updateFormInvoiceUI();
+            document.getElementById('multiInvoiceInput').value = "";
+            document.getElementById('multiInvoiceInput').click();
         });
     }
 
-    document.getElementById('invoiceFileInput').addEventListener('change', async function(e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
+    document.getElementById('multiInvoiceInput').addEventListener('change', async function(e) {
+        const fileList = Array.from(e.target.files || []);
+        if (fileList.length === 0 || !attContext) return;
+
         try {
-            pendingFormFile = await readFileAsBase64(file);
-            updateFormInvoiceUI();
+            const readFiles = await Promise.all(fileList.map(readFileAsBase64));
+
+            if (attContext.mode === "form") {
+                pendingFormFiles.push(...readFiles);
+                updateFormInvoiceUI();
+                renderAttachmentsModal();
+                return;
+            }
+
+            // Mode "row": upload từng file lên Drive và cập nhật cột G của dòng
+            const rowIdx = attContext.rowIndex;
+            const currentRow = currentRawData[rowIdx] || [];
+            const existingList = parseInvoicesList(currentRow[6] || "");
+
+            for (const f of readFiles) {
+                const uploaded = await callBackend("uploadInvoiceFile", f);
+                existingList.push({
+                    fileId: uploaded.fileId,
+                    fileName: uploaded.fileName,
+                    storedValue: uploaded.storedValue,
+                    isPending: false
+                });
+            }
+
+            const newStoredValue = serializeInvoicesList(existingList);
+            await callBackend("updateInvoiceCellInSheet", {
+                rowIndex: rowIdx,
+                storedValue: newStoredValue
+            });
+
+            if (currentRawData[rowIdx]) {
+                currentRawData[rowIdx][6] = newStoredValue;
+            }
+            renderTable(currentRawData);
+            renderAttachmentsModal();
+            alert(`Đã tải lên ${readFiles.length} tệp hóa đơn!`);
         } catch (err) {
-            alert("Lỗi đọc file: " + err.message);
+            alert("Lỗi upload tệp: " + err.message);
         }
     });
 
-    async function downloadInvoiceById(fileId, fallbackName) {
-        try {
-            const fileObj = await callBackend("downloadInvoiceFile", { fileId });
-            const byteCharacters = atob(fileObj.base64Data);
-            const byteNumbers = new Array(byteCharacters.length);
-            for (let i = 0; i < byteCharacters.length; i++) {
-                byteNumbers[i] = byteCharacters.charCodeAt(i);
-            }
-            const byteArray = new Uint8Array(byteNumbers);
-            const blob = new Blob([byteArray], { type: fileObj.mimeType || "application/octet-stream" });
-            const url = URL.createObjectURL(blob);
+    async function deleteAttachmentItem(indexInList) {
+        requirePasscodeOrProceed(async () => {
+            if (!attContext) return;
+            const files = getCurrentModalFiles();
+            const target = files[indexInList];
+            if (!target) return;
 
+            if (!confirm(`Xoá tệp "${target.fileName}"?`)) return;
+
+            try {
+                if (attContext.mode === "form") {
+                    if (target.isPending) {
+                        pendingFormFiles.splice(target.pendingIndex, 1);
+                    } else {
+                        const saved = parseInvoicesList(document.getElementById('sohoadon').value);
+                        const filtered = saved.filter(it => it.storedValue !== target.storedValue);
+                        document.getElementById('sohoadon').value = serializeInvoicesList(filtered);
+                        if (target.fileId) {
+                            await callBackend("deleteInvoiceFile", { fileId: target.fileId });
+                        }
+                    }
+                    updateFormInvoiceUI();
+                    renderAttachmentsModal();
+                    return;
+                }
+
+                // Mode "row"
+                const rowIdx = attContext.rowIndex;
+                const currentRow = currentRawData[rowIdx] || [];
+                const saved = parseInvoicesList(currentRow[6] || "");
+                const filtered = saved.filter((_, idx) => idx !== indexInList);
+                const newStoredValue = serializeInvoicesList(filtered);
+
+                if (target.fileId) {
+                    await callBackend("deleteInvoiceFile", { fileId: target.fileId });
+                }
+                await callBackend("updateInvoiceCellInSheet", {
+                    rowIndex: rowIdx,
+                    storedValue: newStoredValue
+                });
+
+                if (currentRawData[rowIdx]) {
+                    currentRawData[rowIdx][6] = newStoredValue;
+                }
+                renderTable(currentRawData);
+                renderAttachmentsModal();
+            } catch (err) {
+                alert("Lỗi xoá tệp: " + err.message);
+            }
+        });
+    }
+
+    async function buildBlobUrlFromDrive(fileId, fallbackName) {
+        const fileObj = await callBackend("downloadInvoiceFile", { fileId });
+        const byteCharacters = atob(fileObj.base64Data);
+        const byteNumbers = new Array(byteCharacters.length);
+        for (let i = 0; i < byteCharacters.length; i++) {
+            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        }
+        const byteArray = new Uint8Array(byteNumbers);
+        const blob = new Blob([byteArray], { type: fileObj.mimeType || "application/octet-stream" });
+        return {
+            url: URL.createObjectURL(blob),
+            fileName: fileObj.fileName || fallbackName || "hoa_don"
+        };
+    }
+
+    async function viewInvoiceFile(fileId, fallbackName) {
+        if (!fileId) return;
+        try {
+            const { url } = await buildBlobUrlFromDrive(fileId, fallbackName);
+            window.open(url, "_blank", "noopener,noreferrer");
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+        } catch (err) {
+            alert("Lỗi mở xem tệp: " + err.message);
+        }
+    }
+
+    async function downloadInvoiceById(fileId, fallbackName) {
+        if (!fileId) return;
+        try {
+            const { url, fileName } = await buildBlobUrlFromDrive(fileId, fallbackName);
             const a = document.createElement("a");
             a.href = url;
-            a.download = fileObj.fileName || fallbackName || "hoa_don";
+            a.download = fileName;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -940,49 +1211,19 @@
         }
     }
 
-    function triggerRowInvoiceUpload(sheetRowIndex) {
-        requirePasscodeOrProceed(() => {
-            targetRowIndexForUpload = sheetRowIndex;
-            document.getElementById('rowInvoiceFileInput').value = "";
-            document.getElementById('rowInvoiceFileInput').click();
-        });
-    }
-
-    document.getElementById('rowInvoiceFileInput').addEventListener('change', async function(e) {
-        const file = e.target.files && e.target.files[0];
-        if (!file || targetRowIndexForUpload === null) return;
-
-        const rowIdx = targetRowIndexForUpload;
-        targetRowIndexForUpload = null;
-
-        try {
-            const filePayload = await readFileAsBase64(file);
-            const uploaded = await callBackend("uploadInvoiceFile", filePayload);
-            await callBackend("updateInvoiceCellInSheet", {
-                rowIndex: rowIdx,
-                storedValue: uploaded.storedValue
-            });
-            alert("Đã đính kèm hoá đơn: " + uploaded.fileName);
-            loadSheetData();
-        } catch (err) {
-            alert("Lỗi đính kèm hoá đơn: " + err.message);
-        }
-    });
-
     function renderInvoiceTableCell(cellValue, sheetRowIndex) {
-        const parsed = parseInvoiceCell(cellValue);
-               if (parsed.fileId) {
+        const list = parseInvoicesList(cellValue);
+        const count = list.length;
+        if (count > 0) {
             return `
                 <div class="cell-pin-wrap" onclick="event.stopPropagation();">
-                    <button type="button" class="table-pin-btn attached" title="Tải xuống: ${parsed.fileName}" onclick="downloadInvoiceById('${parsed.fileId}', '${parsed.fileName.replace(/'/g, "\\'")}')">📎</button>
-                    <button type="button" class="table-reupload-btn" title="Đổi file hoá đơn" onclick="triggerRowInvoiceUpload(${sheetRowIndex})">đổi</button>
+                    <button type="button" class="table-pin-btn attached" title="Xem/tải ${count} tệp hoá đơn" onclick="openRowAttachmentsModal(${sheetRowIndex})">📎 ${count}</button>
                 </div>
             `;
         }
-
         return `
             <div class="cell-pin-wrap" onclick="event.stopPropagation();">
-                <button type="button" class="table-pin-btn" title="Đính kèm hoá đơn" onclick="triggerRowInvoiceUpload(${sheetRowIndex})">📎</button>
+                <button type="button" class="table-pin-btn" title="Thêm tệp hoá đơn" onclick="openRowAttachmentsModal(${sheetRowIndex})">📎</button>
             </div>
         `;
     }
@@ -1301,8 +1542,8 @@
         const rowData = currentRawData[sheetIndex];
         if (!rowData) return;
 
-        pendingFormFile = null;
-        document.getElementById('invoiceFileInput').value = "";
+        pendingFormFiles = [];
+        document.getElementById('multiInvoiceInput').value = "";
         document.getElementById('editingRowIndex').value = sheetIndex;
         document.getElementById('stt').value = rowData[0] || '';
 
@@ -1337,8 +1578,8 @@
     }
 
     function resetFormState() {
-        pendingFormFile = null;
-        document.getElementById('invoiceFileInput').value = "";
+        pendingFormFiles = [];
+        document.getElementById('multiInvoiceInput').value = "";
         document.getElementById('editingRowIndex').value = '';
         document.getElementById('tripForm').reset();
         document.getElementById('sohoadon').value = "";
@@ -1367,13 +1608,22 @@
         btn.disabled = true;
 
         try {
-            let invoiceValue = document.getElementById('sohoadon').value;
+            const savedList = parseInvoicesList(document.getElementById('sohoadon').value);
 
-            if (pendingFormFile) {
+            if (pendingFormFiles.length > 0) {
                 btn.innerText = 'Đang tải hoá đơn...';
-                const uploaded = await callBackend("uploadInvoiceFile", pendingFormFile);
-                invoiceValue = uploaded.storedValue;
+                for (const pf of pendingFormFiles) {
+                    const uploaded = await callBackend("uploadInvoiceFile", pf);
+                    savedList.push({
+                        fileId: uploaded.fileId,
+                        fileName: uploaded.fileName,
+                        storedValue: uploaded.storedValue,
+                        isPending: false
+                    });
+                }
             }
+
+            const invoiceValue = serializeInvoicesList(savedList);
 
             const formData = {
                 stt: document.getElementById('stt').value,
