@@ -13,6 +13,53 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
+.btn-notify {
+    background-color: #00897b;
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn-notify:hover {
+    background-color: #00695c;
+}
+
+tbody tr.selected-row {
+    background-color: #d2e3fc !important;
+    outline: 2px solid var(--primary);
+}
+
+.notify-message-box {
+    background-color: #f8f9fa;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #202124;
+    white-space: pre-line;
+}
+
+.btn-copy-notify {
+    background-color: var(--success);
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    flex: 1;
+}
+
+.btn-copy-notify:hover {
+    background-color: var(--success-hover);
+}
+
         :root {
             --primary: #1a73e8;
             --primary-hover: #1557b0;
@@ -690,6 +737,7 @@
             </div>
             <button type="button" class="btn-export" onclick="openExportModal()">EXPORT EXCEL</button>
             <button type="button" class="btn-report" onclick="openReportDateModal()">BÁO CÁO DOANH THU</button>
+	   <button type="button" class="btn-notify" onclick="openDeliveryNotifyModal()">THÔNG BÁO GIAO NHẬN</button>
         </div>
     </form>
 
@@ -717,6 +765,19 @@
         </div>
         <div class="modal-footer">
             <button type="button" class="btn-modal-close" onclick="closeAttachmentsModal()">Đóng</button>
+        </div>
+    </div>
+</div>
+<!-- Modal Thông Báo Giao Nhận Hành Lý -->
+<div id="deliveryNotifyModal" class="modal">
+    <div class="modal-content" style="max-width: 520px;">
+        <div class="modal-header">THÔNG BÁO BÀN GIAO HÀNH LÝ</div>
+        <div class="modal-body">
+            <div id="deliveryNotifyText" class="notify-message-box"></div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-copy-notify" id="btnCopyNotify" onclick="copyDeliveryNotifyText()">SAO CHÉP NỘI DUNG</button>
+            <button type="button" class="btn-modal-close" onclick="closeDeliveryNotifyModal()">ĐÓNG</button>
         </div>
     </div>
 </div>
@@ -797,6 +858,7 @@
     const IS_IN_GAS = typeof google !== "undefined" && google.script && google.script.run;
     const REQUIRED_PASSCODE = "fns123";
     const PASSCODE_STORAGE_KEY = "fns_passcode_unlocked";
+    
 
     function isUnlocked() {
         return sessionStorage.getItem(PASSCODE_STORAGE_KEY) === "1";
@@ -1282,6 +1344,70 @@
     function isBlurredColumn(colIndex) {
         return !isUnlocked() && (colIndex === 3 || colIndex === 4 || colIndex === 5);
     }
+    let selectedRowIndex = null;
+
+    function selectTableRow(sheetIndex, rowElement) {
+        selectedRowIndex = sheetIndex;
+        document.querySelectorAll('#tableBody tr').forEach(tr => tr.classList.remove('selected-row'));
+        if (rowElement) {
+            rowElement.classList.add('selected-row');
+        }
+    }
+
+    function buildDeliveryNotifyMessage(rowNumber) {
+        return [
+            "Kính chào Quý khách,",
+            "Fast & Smile xin thông báo dịch vụ giao nhận hành lý của Anh/Chị đã được hoàn tất bàn giao đến tay khách hàng.",
+            `Anh/Chị vui lòng truy cập đường dẫn: pfm.io.vn/fns, tìm đến dòng ${rowNumber} để tải hóa đơn điện tử và xem chi tiết thông tin giao nhận.`,
+            "Trân trọng cảm ơn Quý khách đã tin tưởng và sử dụng dịch vụ của Fast & Smile!"
+        ].join("\n");
+    }
+
+       function openDeliveryNotifyModal() {
+        let targetRowNumber = 69;
+
+        if (selectedRowIndex !== null && currentRawData && currentRawData[selectedRowIndex]) {
+            const sttVal = parseInt(currentRawData[selectedRowIndex][0], 10);
+            targetRowNumber = !isNaN(sttVal) ? sttVal : (selectedRowIndex + 1);
+        }
+
+        document.getElementById('deliveryNotifyText').textContent = buildDeliveryNotifyMessage(targetRowNumber);
+        const copyBtn = document.getElementById('btnCopyNotify');
+        if (copyBtn) copyBtn.textContent = "SAO CHÉP NỘI DUNG";
+        document.getElementById('deliveryNotifyModal').style.display = 'flex';
+    }
+
+
+    function closeDeliveryNotifyModal() {
+        document.getElementById('deliveryNotifyModal').style.display = 'none';
+    }
+
+    function copyDeliveryNotifyText() {
+        const text = document.getElementById('deliveryNotifyText').textContent;
+        const copyBtn = document.getElementById('btnCopyNotify');
+
+        const done = () => {
+            if (copyBtn) copyBtn.textContent = "ĐÃ SAO CHÉP!";
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => {
+                fallbackCopyNotify(text, done);
+            });
+        } else {
+            fallbackCopyNotify(text, done);
+        }
+    }
+
+    function fallbackCopyNotify(text, done) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        done();
+    }
 
     function renderTable(data) {
         currentRawData = data;
@@ -1290,6 +1416,11 @@
 
         thead.innerHTML = '';
         tbody.innerHTML = '';
+
+        // Giữ dòng đang chọn nếu dữ liệu vẫn tồn tại, ngược lại reset
+        if (selectedRowIndex !== null && (!data || !data[selectedRowIndex] || data[selectedRowIndex].join('').trim() === '')) {
+            selectedRowIndex = null;
+        }
 
         const editingRowIndex = document.getElementById('editingRowIndex').value;
         if (editingRowIndex === '') {
@@ -1313,6 +1444,10 @@
             if (data[i].join('').trim() === '') continue;
 
             let row = document.createElement('tr');
+            if (selectedRowIndex === i) {
+                row.classList.add('selected-row');
+            }
+
             let rowHtml = '';
 
             data[i].forEach((cell, colIndex) => {
@@ -1330,7 +1465,12 @@
 
             row.innerHTML = rowHtml;
 
+            row.onclick = function() {
+                selectTableRow(i, row);
+            };
+
             row.ondblclick = function() {
+                selectTableRow(i, row);
                 requirePasscodeOrProceed(() => populateFormForEdit(i));
             };
 
