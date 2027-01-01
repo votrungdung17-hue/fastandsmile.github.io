@@ -6023,7 +6023,7 @@ window.renderRoster = function() {
   if (!selectBox || !table) return;
   
   const month = parseInt(selectBox.value) || 7;
-  const year = 2026; 
+  const year = 2027; 
   
   const totalDays = new Date(year, month, 0).getDate();
   
@@ -10077,7 +10077,7 @@ function calculateMonthlyStats() {
   if (!selectBox) return;
 
   const selectedMonth = parseInt(selectBox.value, 10) || 7;
-  const year = 2026;
+  const year = 2027;
 
   // 1. Cập nhật nhãn Tháng
   const lblStatMonth = document.getElementById("lblStatMonth");
@@ -10178,7 +10178,7 @@ function exportRosterToExcel() {
   // Lấy tháng và năm đang chọn để đặt tên file
   const monthSelect = document.getElementById("rosterMonthSelect");
   const selectedMonth = monthSelect ? monthSelect.value : "7";
-  const fileName = `Lich_Truc_Roster_Thang_${selectedMonth}_2026.xlsx`;
+  const fileName = `Lich_Truc_Roster_Thang_${selectedMonth}_2027.xlsx`;
 
   // Tạo Workbook từ Bảng HTML #rosterTable
   const wb = XLSX.utils.book_new();
